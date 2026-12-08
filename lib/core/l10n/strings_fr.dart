@@ -178,4 +178,43 @@ final class FrStrings extends AppStrings {
   String get consentInStoreVersion => 'Les réglages de consentement publicitaire arrivent avec la version boutique';
   @override
   String get privacyPolicySoon => 'La page de politique de confidentialité est en préparation';
+
+  @override
+  String get leavesUnit => 'feuilles';
+  @override
+  String get loading => 'Préparation des feuilles…';
+  @override
+  String get subtitle => 'Puzzle de la chenille';
+  @override
+  String plusLeaves(int count) => '+$count feuilles';
+  @override
+  String newSpecies(String name) => 'Nouvelle espèce : $name';
+  @override
+  String currentLanguage(String name) => 'Actuelle : $name';
+  @override
+  String get close => 'Fermer';
+  @override
+  String get removeAdsTagline => 'Aucune interruption entre les niveaux, juste toi et le champ.';
+  @override
+  List<String> get adBenefits => ['Pas de pub entre les niveaux', 'Paiement unique, sans abonnement', 'Restaurable avec le même compte de la boutique'];
+  @override
+  String buyFor(String price) => 'Acheter · $price';
+  @override
+  String get storeNote => 'Le paiement est prélevé sur ton compte App Store ou Google Play.';
+  @override
+  String get wingspan => 'Envergure';
+  @override
+  String get habitat => 'Où il vit';
+  @override
+  String get funFact => 'Le savais-tu ?';
+  @override
+  String get collection => 'Collection';
+  @override
+  String earnedAt(int levelId) => 'Gagné au niveau $levelId';
+  @override
+  String get newBadge => 'Nouveau';
+  @override
+  String get nextSlot => 'Suivant';
+  @override
+  String get butterflyLevel => 'Un papillon t\'attend à la fin de ce niveau';
 }

@@ -13,20 +13,23 @@ abstract final class RuleDemos {
         LevelRule.numbers => _oneWay,
       };
 
-  /// Çit üstte; tırtıl çite gelince aşağı kıvrılmış.
+  /// Tırtıl soldan yukarı çıkmış; sağdaki çit yüzünden aşağı dönüp dolaşacak.
   static final _walls = (
     level: Level(
       id: 0,
       size: 3,
-      numbers: const [Cell(0, 0), Cell(2, 2)],
+      numbers: const [Cell(2, 0), Cell(0, 2)],
       solution: const [
-        Cell(0, 0), Cell(0, 1), Cell(1, 1), Cell(1, 0), Cell(2, 0),
-        Cell(2, 1), Cell(1, 2), Cell(0, 2), Cell(2, 2),
+        Cell(2, 0), Cell(1, 0), Cell(0, 0), Cell(0, 1), Cell(1, 1),
+        Cell(2, 1), Cell(2, 2), Cell(1, 2), Cell(0, 2),
       ],
-      walls: {Wall(const Cell(0, 1), const Cell(0, 2))},
+      walls: {
+        Wall(const Cell(1, 0), const Cell(1, 1)),
+        Wall(const Cell(0, 1), const Cell(0, 2)),
+      },
       rules: const {LevelRule.numbers, LevelRule.walls},
     ),
-    path: const [Cell(0, 0), Cell(0, 1), Cell(1, 1)],
+    path: const [Cell(2, 0), Cell(1, 0), Cell(0, 0), Cell(0, 1)],
   );
 
   /// Tasarımdaki örnek: tırtıl üstten gelip oklu yapraktan aşağı, sonra sola dönmüş.

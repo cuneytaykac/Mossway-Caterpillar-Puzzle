@@ -1,15 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/widgets/soil_background.dart';
-import '../../../core/widgets/toast_note.dart';
+import '../../../core/theme/mw_colors.dart';
+import '../../../core/theme/mw_text.dart';
+import '../../../core/widgets/mw/forest_background.dart';
+import '../../../core/widgets/mw/mw_toast.dart';
+import '../../level/domain/difficulty_tier.dart';
 import '../../level/level_providers.dart';
-import '../../progress/presentation/leaf_total_provider.dart';
 import '../../tutorial/domain/tutorial_policy.dart';
 import '../../tutorial/presentation/seen_rules_view_model.dart';
 import '../../tutorial/presentation/widgets/rule_intro_card.dart';
@@ -24,7 +24,7 @@ import 'widgets/bottom_note.dart';
 import 'widgets/game_controls.dart';
 import 'widgets/game_top_bar.dart';
 
-/// Oyun ekranı (tasarım: Bot-Bolum, Bot-Hata, Bot-Ipucu).
+/// Oyun ekranı (tasarım: Bölüm, İpucu, Hatalı hamle, Öğretici, Yeni kural).
 class GameScreen extends ConsumerWidget {
   const GameScreen({super.key, required this.levelId});
 
@@ -38,14 +38,14 @@ class GameScreen extends ConsumerWidget {
       body: Stack(
         children: [
           Positioned.fill(
-            child: SoilBackground(
+            child: ForestBackground(
               child: SafeArea(
                 child: switch (pack) {
                   AsyncData(:final value) when levelId >= 1 && levelId <= value.length =>
                     _GameBody(levelId: levelId, introducingRule: introRule != null),
                   AsyncData() => _Message(text: context.strings.levelNotFound(levelId)),
                   AsyncError() => _Message(text: context.strings.loadFailed),
-                  _ => const Center(child: CircularProgressIndicator(color: AppColors.onSoil)),
+                  _ => const Center(child: CircularProgressIndicator(color: MwColors.lime)),
                 },
               ),
             ),
@@ -79,11 +79,16 @@ class _GameBody extends ConsumerWidget {
     final viewModel = ref.read(provider.notifier);
     final strings = context.strings;
     final isTutorial = TutorialPolicy.isTutorial(levelId);
-    final plankLabel = introducingRule
-        ? strings.newRuleLabel
+    final tier = ref.watch(difficultyRankingProvider).tierOf(state.level);
+    final (label, labelColor) = introducingRule
+        ? (strings.newRuleLabel, MwColors.sun)
         : isTutorial
-            ? strings.tutorialLabel
-            : strings.difficulty(ref.watch(difficultyRankingProvider).tierOf(state.level));
+            ? (strings.tutorialLabel, MwColors.lime)
+            : (strings.difficulty(tier), switch (tier) {
+                DifficultyTier.easy => MwColors.lime,
+                DifficultyTier.medium => MwColors.sun,
+                DifficultyTier.hard => MwColors.berry,
+              });
     // 1. bölümün ilk hamlelerinde el işareti ve "Parmağını sürükle" notu.
     final showHand = levelId == TutorialPolicy.handLevel &&
         state.path.length <= TutorialPolicy.handMoves &&
@@ -92,7 +97,6 @@ class _GameBody extends ConsumerWidget {
     final handRoute = showHand
         ? [state.head, ...ref.read(hintFinderProvider).find(state.level, state.path).cells]
         : const <Never>[];
-    final leaves = ref.watch(leafTotalProvider);
 
     // Bölüm bitince kısa bir bekleyişten sonra "Bölüm tamam" ekranına geç.
     ref.listen(provider.select((s) => s.isComplete), (previous, isComplete) {
@@ -102,37 +106,37 @@ class _GameBody extends ConsumerWidget {
       });
     });
 
+    final toast = switch (state.notice) {
+      GameNotice.reject => MwToast(
+          text: strings.rejectMessage(state.lastReject!, nextNumber: state.nextNumber),
+          kind: MwToastKind.error,
+        ),
+      GameNotice.hint => MwToast(text: strings.hintNotice, kind: MwToastKind.hint),
+      null when showHand => MwToast(text: strings.tutorialDrag),
+      null => null,
+    };
+
     return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
+      padding: const EdgeInsets.fromLTRB(16, 18, 16, 20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           GameTopBar(
             levelId: levelId,
-            difficulty: plankLabel,
-            leaves: leaves,
+            label: label,
+            labelColor: labelColor,
+            eaten: state.eatenCount,
+            total: state.totalCount,
             onBack: () => context.go(AppRoutes.home),
           ),
-          if (state.notice != null) ...[
-            const SizedBox(height: 12),
-            Center(
-              child: ToastNote(
-                text: _noticeText(strings, state),
-                isError: state.notice == GameNotice.reject,
-              ),
-            ),
-            const SizedBox(height: 12),
-          ] else if (showHand) ...[
-            const SizedBox(height: 12),
-            Center(child: ToastNote(text: strings.tutorialDrag)),
-            const SizedBox(height: 12),
-          ] else
-            const SizedBox(height: 18),
-          Center(
-            child: LayoutBuilder(
-              builder: (context, constraints) => SizedBox(
-                // Tasarımda oyun alanı 320, içerik genişliği 350.
-                width: constraints.maxWidth * 320 / 350,
+          const SizedBox(height: 14),
+          if (toast != null) ...[Center(child: toast), const SizedBox(height: 14)],
+          // Tahta kalan alana sığacak kadar büyür (küçük ekranlarda küçülür).
+          Expanded(
+            child: Align(
+              alignment: Alignment.topCenter,
+              child: Padding(
+                padding: const EdgeInsets.only(bottom: 8),
                 child: Stack(
                   children: [
                     BoardView(
@@ -149,40 +153,30 @@ class _GameBody extends ConsumerWidget {
               ),
             ),
           ),
-          const SizedBox(height: 18),
-          // İpucu açıkken açıklama gizlenir, butonlar oyun alanının altına gelir
-          // (tasarım: Bot-Ipucu).
-          // Öğretici bölümlerde kural kartı; butonlar yok (tasarım: Bot-Ogretici).
+          const SizedBox(height: 10),
+          // İpucu açıkken kural metni gizlenir. Öğretici bölümlerde kural
+          // kartı var, butonlar yok.
           if (isTutorial)
             const TutorialRulesCard()
-          else if (!_isHintShowing(state)) ...[
-            Text(
-              state.rejectMarker != null
-                    ? strings.moveUndone
-                  : strings.ruleDescription(state.level.rules),
-              textAlign: TextAlign.center,
-              style: GoogleFonts.nunito(
-                fontSize: 16,
-                height: 1.45,
-                fontWeight: FontWeight.w700,
-                color: AppColors.onSoil,
+          else ...[
+            if (!_isHintShowing(state))
+              Padding(
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Text(
+                  state.rejectMarker != null ? strings.moveUndone : strings.ruleDescription(state.level.rules),
+                  textAlign: TextAlign.center,
+                  style: MwText.body(14, weight: FontWeight.w600, color: MwColors.softText, height: 1.4),
+                ),
               ),
-            ),
-            const SizedBox(height: 18),
-          ],
-          if (!isTutorial)
             GameControls(
               onUndo: state.isComplete ? null : viewModel.undo,
               onRestart: viewModel.restart,
               onHint: state.isComplete ? null : viewModel.showHint,
             ),
-          const Spacer(),
-          Center(
-            child: BottomNote(
-              text: isTutorial
-                  ? strings.tutorialProgress(TutorialPolicy.tutorialLevels)
-                  : _bottomText(strings, state),
-            ),
+          ],
+          const SizedBox(height: 12),
+          BottomNote(
+            text: isTutorial ? strings.tutorialProgress(TutorialPolicy.tutorialLevels) : _bottomText(strings, state),
           ),
         ],
       ),
@@ -192,18 +186,13 @@ class _GameBody extends ConsumerWidget {
   bool _isHintShowing(GameState state) =>
       state.hint.isNotEmpty && state.notice == GameNotice.hint;
 
-  String _noticeText(AppStrings strings, GameState state) => switch (state.notice) {
-        GameNotice.reject => strings.rejectMessage(
-            state.lastReject!,
-            nextNumber: state.nextNumber,
-          ),
-        GameNotice.hint || null => strings.hintNotice,
-      };
-
   String _bottomText(AppStrings strings, GameState state) {
     final eaten = strings.leavesEaten(state.eatenCount, state.totalCount);
     if (state.rejectMarker != null) return eaten;
-    return '$eaten · ${strings.levelsToButterfly(state.levelsToButterfly)}';
+    final butterfly = state.levelsToButterfly == 1
+        ? strings.butterflyLevel
+        : strings.levelsToButterfly(state.levelsToButterfly);
+    return '$eaten · $butterfly';
   }
 }
 
@@ -218,10 +207,10 @@ class _Message extends StatelessWidget {
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Text(text, style: GoogleFonts.nunito(fontSize: 16, color: AppColors.onSoil)),
+          Text(text, style: MwText.body(16)),
           TextButton(
             onPressed: () => context.go(AppRoutes.home),
-            child: Text(context.strings.home, style: GoogleFonts.nunito(fontWeight: FontWeight.w800, color: AppColors.onSoil)),
+            child: Text(context.strings.home, style: MwText.body(15, weight: FontWeight.w800, color: MwColors.lime)),
           ),
         ],
       ),

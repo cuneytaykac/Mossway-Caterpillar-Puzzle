@@ -178,4 +178,43 @@ final class DeStrings extends AppStrings {
   String get consentInStoreVersion => 'Werbe-Einwilligungen kommen mit der Store-Version';
   @override
   String get privacyPolicySoon => 'Die Datenschutzseite wird vorbereitet';
+
+  @override
+  String get leavesUnit => 'Blätter';
+  @override
+  String get loading => 'Blätter werden vorbereitet…';
+  @override
+  String get subtitle => 'Raupen-Rätsel';
+  @override
+  String plusLeaves(int count) => '+$count Blätter';
+  @override
+  String newSpecies(String name) => 'Neue Art: $name';
+  @override
+  String currentLanguage(String name) => 'Aktuell: $name';
+  @override
+  String get close => 'Schließen';
+  @override
+  String get removeAdsTagline => 'Keine Unterbrechung zwischen den Leveln – nur du und das Feld.';
+  @override
+  List<String> get adBenefits => ['Keine Werbung zwischen den Leveln', 'Einmalzahlung, kein Abo', 'Mit demselben Store-Konto wiederherstellbar'];
+  @override
+  String buyFor(String price) => 'Kaufen · $price';
+  @override
+  String get storeNote => 'Die Zahlung erfolgt über dein App-Store- oder Google-Play-Konto.';
+  @override
+  String get wingspan => 'Flügelspannweite';
+  @override
+  String get habitat => 'Lebensraum';
+  @override
+  String get funFact => 'Wusstest du?';
+  @override
+  String get collection => 'Sammlung';
+  @override
+  String earnedAt(int levelId) => 'In Level $levelId verdient';
+  @override
+  String get newBadge => 'Neu';
+  @override
+  String get nextSlot => 'Als Nächstes';
+  @override
+  String get butterflyLevel => 'Am Ende dieses Levels wartet ein Schmetterling';
 }

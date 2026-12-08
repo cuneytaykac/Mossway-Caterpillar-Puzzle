@@ -178,4 +178,43 @@ final class EsStrings extends AppStrings {
   String get consentInStoreVersion => 'Los ajustes de consentimiento de anuncios llegan con la versión de tienda';
   @override
   String get privacyPolicySoon => 'La página de política de privacidad está en preparación';
+
+  @override
+  String get leavesUnit => 'hojas';
+  @override
+  String get loading => 'Preparando las hojas…';
+  @override
+  String get subtitle => 'Puzle de la oruga';
+  @override
+  String plusLeaves(int count) => '+$count hojas';
+  @override
+  String newSpecies(String name) => 'Nueva especie: $name';
+  @override
+  String currentLanguage(String name) => 'Ahora: $name';
+  @override
+  String get close => 'Cerrar';
+  @override
+  String get removeAdsTagline => 'Sin interrupciones entre niveles: solo tú y el campo.';
+  @override
+  List<String> get adBenefits => ['Sin anuncios entre niveles', 'Pago único, sin suscripción', 'Se restaura con la misma cuenta de la tienda'];
+  @override
+  String buyFor(String price) => 'Comprar · $price';
+  @override
+  String get storeNote => 'El pago se cobra en tu cuenta de App Store o Google Play.';
+  @override
+  String get wingspan => 'Envergadura';
+  @override
+  String get habitat => 'Dónde vive';
+  @override
+  String get funFact => 'Dato curioso';
+  @override
+  String get collection => 'Colección';
+  @override
+  String earnedAt(int levelId) => 'Ganada en el nivel $levelId';
+  @override
+  String get newBadge => 'Nueva';
+  @override
+  String get nextSlot => 'Siguiente';
+  @override
+  String get butterflyLevel => 'Al final de este nivel te espera una mariposa';
 }

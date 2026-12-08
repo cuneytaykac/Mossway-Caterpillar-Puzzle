@@ -124,6 +124,27 @@ abstract class AppStrings {
   String get purchasesInStoreVersion;
   String get consentInStoreVersion;
   String get privacyPolicySoon;
+
+  // Canlı tasarım
+  String get leavesUnit;
+  String get loading;
+  String get subtitle;
+  String plusLeaves(int count);
+  String newSpecies(String name);
+  String currentLanguage(String name);
+  String get close;
+  String get removeAdsTagline;
+  List<String> get adBenefits;
+  String buyFor(String price);
+  String get storeNote;
+  String get wingspan;
+  String get habitat;
+  String get funFact;
+  String get collection;
+  String earnedAt(int levelId);
+  String get newBadge;
+  String get nextSlot;
+  String get butterflyLevel;
 }
 
 extension AppStringsContext on BuildContext {

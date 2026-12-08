@@ -178,4 +178,43 @@ final class EnStrings extends AppStrings {
   String get consentInStoreVersion => 'Ad consent settings arrive in the store version';
   @override
   String get privacyPolicySoon => 'The privacy policy page is being prepared';
+
+  @override
+  String get leavesUnit => 'leaves';
+  @override
+  String get loading => 'Preparing the leaves…';
+  @override
+  String get subtitle => 'Caterpillar Puzzle';
+  @override
+  String plusLeaves(int count) => '+$count leaves';
+  @override
+  String newSpecies(String name) => 'New species: $name';
+  @override
+  String currentLanguage(String name) => 'Now: $name';
+  @override
+  String get close => 'Close';
+  @override
+  String get removeAdsTagline => 'No interruptions between levels — just you and the field.';
+  @override
+  List<String> get adBenefits => ['No ads between levels', 'One-time payment, no subscription', 'Restorable on the same store account'];
+  @override
+  String buyFor(String price) => 'Buy · $price';
+  @override
+  String get storeNote => 'Payment is taken from your App Store or Google Play account.';
+  @override
+  String get wingspan => 'Wingspan';
+  @override
+  String get habitat => 'Where it lives';
+  @override
+  String get funFact => 'Fun fact';
+  @override
+  String get collection => 'Collection';
+  @override
+  String earnedAt(int levelId) => 'Earned in level $levelId';
+  @override
+  String get newBadge => 'New';
+  @override
+  String get nextSlot => 'Next';
+  @override
+  String get butterflyLevel => 'A butterfly waits at the end of this level';
 }

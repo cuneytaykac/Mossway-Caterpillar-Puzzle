@@ -1,11 +1,10 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/l10n/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/widgets/pebble.dart';
+import '../../../../core/theme/mw_colors.dart';
+import '../../../../core/theme/mw_text.dart';
 
-/// Geri al, Baştan ve İpucu taşları (tasarım: 96×68, ipucu bal rengi).
+/// Geri al, İpucu (sarı, ortada) ve Baştan.
 class GameControls extends StatelessWidget {
   const GameControls({
     super.key,
@@ -21,77 +20,94 @@ class GameControls extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    return Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 4),
-      child: Row(
-        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-        children: [
-          _ToolStone(
-            icon: Icons.undo_rounded,
-            label: strings.undo,
-            semanticLabel: strings.undoHint,
-            onTap: onUndo,
-          ),
-          _ToolStone(
-            icon: Icons.refresh_rounded,
-            label: strings.restart,
-            semanticLabel: strings.restartHint,
-            variantB: true,
-            onTap: onRestart,
-          ),
-          _ToolStone(
-            icon: Icons.lightbulb_outline_rounded,
+    return Row(
+      children: [
+        Expanded(flex: 10, child: _Side(icon: Icons.undo_rounded, label: strings.undo, hint: strings.undoHint, onTap: onUndo)),
+        const SizedBox(width: 12),
+        Expanded(
+          flex: 13,
+          child: Semantics(
+            button: true,
             label: strings.hint,
-            semanticLabel: strings.hintHint,
-            honey: true,
-            onTap: onHint,
+            hint: strings.hintHint,
+            excludeSemantics: true,
+            child: Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: DecoratedBox(
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(22),
+                  boxShadow: const [BoxShadow(color: MwColors.ink, offset: Offset(0, 6))],
+                ),
+                child: Material(
+                  color: MwColors.sun,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(22),
+                    side: const BorderSide(color: MwColors.ink, width: 3),
+                  ),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onHint,
+                    child: SizedBox(
+                      height: 60,
+                      child: Row(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.lightbulb_rounded, color: MwColors.ink, size: 22),
+                          const SizedBox(width: 8),
+                          Text(strings.hint, style: MwText.display(22, color: MwColors.ink)),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ),
           ),
-        ],
-      ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+            flex: 10,
+            child: _Side(icon: Icons.refresh_rounded, label: strings.restart, hint: strings.restartHint, onTap: onRestart)),
+      ],
     );
   }
 }
 
-class _ToolStone extends StatelessWidget {
-  const _ToolStone({
-    required this.icon,
-    required this.label,
-    required this.semanticLabel,
-    required this.onTap,
-    this.variantB = false,
-    this.honey = false,
-  });
+class _Side extends StatelessWidget {
+  const _Side({required this.icon, required this.label, required this.hint, required this.onTap});
 
   final IconData icon;
   final String label;
-  final String semanticLabel;
+  final String hint;
   final VoidCallback? onTap;
-  final bool variantB;
-  final bool honey;
-
-  static const _ink = Color(0xFF2B1E12);
 
   @override
-  Widget build(BuildContext context) {
-    return Pebble(
-      face: honey ? AppColors.honey500 : AppColors.stone300,
-      edge: honey ? AppColors.honey700 : AppColors.stone500,
-      width: 96,
-      height: 68,
-      variantB: variantB,
-      semanticLabel: semanticLabel,
-      onTap: onTap,
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, size: 22, color: _ink),
-          const SizedBox(height: 2),
-          Text(
-            label,
-            style: GoogleFonts.nunito(fontSize: 13, fontWeight: FontWeight.w900, color: AppColors.ink),
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        hint: hint,
+        excludeSemantics: true,
+        child: Material(
+          color: MwColors.forestDeep,
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(22),
+            side: const BorderSide(color: MwColors.moss, width: 3),
           ),
-        ],
-      ),
-    );
-  }
+          clipBehavior: Clip.antiAlias,
+          child: InkWell(
+            onTap: onTap,
+            child: SizedBox(
+              height: 66,
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  Icon(icon, color: MwColors.lime, size: 22),
+                  const SizedBox(height: 4),
+                  Text(label, style: MwText.body(14, weight: FontWeight.w800, color: MwColors.lime, height: 1)),
+                ],
+              ),
+            ),
+          ),
+        ),
+      );
 }

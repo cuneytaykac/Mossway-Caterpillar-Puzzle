@@ -45,7 +45,7 @@ class _HandPainter extends CustomPainter {
   final List<Cell> route;
   final double t;
 
-  static const _cream = Color(0xFFFFF4DC);
+  static const _cream = Color(0xFFFFFFFF);
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -114,7 +114,7 @@ class _HandPainter extends CustomPainter {
       ..drawPath(
         hand,
         Paint()
-          ..color = const Color(0xFF2B1E12)
+          ..color = const Color(0xFF2A1606)
           ..style = PaintingStyle.stroke
           ..strokeWidth = 2.5
           ..strokeJoin = StrokeJoin.round,

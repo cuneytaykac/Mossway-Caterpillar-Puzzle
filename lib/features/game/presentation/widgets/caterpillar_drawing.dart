@@ -1,136 +1,147 @@
-import 'package:flutter/rendering.dart';
+import 'dart:ui';
 
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/painting/path_effects.dart';
+import '../../../../core/theme/mw_colors.dart';
 
-/// Tırtılı verilen noktalar boyunca çizer (tasarım: Bot-Bolum, Caterpillar).
-/// Bütün ölçüler 50 birimlik hücreye göredir ve hücre boyuna ölçeklenir.
+/// Tahtadaki tırtıl: kareler boyunca kıvrılan tek parça gövde ve ana ekrandaki
+/// tırtılın yüzü. Yalnızca son [bodyCells] kare gövdedir; gerisi yenmiş izdir.
 final class CaterpillarDrawing {
   const CaterpillarDrawing();
 
-  static const _seam = Color(0xFF6E8746);
-  static const _faceInk = Color(0xFF3A4128);
+  /// Gövdenin kaç kare uzunlukta görüneceği.
+  static const bodyCells = 4;
 
-  /// [points]: kuyruktan başa hücre merkezleri. [cell]: hücre kenarı.
-  void paint(Canvas canvas, List<Offset> points, double cell) {
+  static const _bodyLight = Color(0xFFD4FF7A);
+  static const _bodyDark = Color(0xFF4FA61C);
+
+  /// [points]: gövde karelerinin merkezleri, kuyruktan başa.
+  /// [scale]: 6×6 tahtaya göre ölçek (kare / 49,33).
+  void paint(Canvas canvas, List<Offset> points, double scale) {
     if (points.isEmpty) return;
-    final s = cell / 50;
-    if (points.length > 1) {
-      final body = _smoothPath(points, cell * 0.42);
-      _stroke(canvas, body.shift(Offset(1.5 * s, 4 * s)), 29.4 * s,
-          const Color(0xFF000000).withValues(alpha: 0.16));
-      _stroke(canvas, body, 31 * s, AppColors.caterpillarLine);
-      _stroke(canvas, body, 28.4 * s, AppColors.caterpillarBody);
-      final side = AppColors.caterpillarSide.withValues(alpha: 0.75);
-      _stroke(canvas, PathEffects.offsetCurve(body, 9.6 * s), 6.5 * s, side);
-      _stroke(canvas, PathEffects.offsetCurve(body, -9.6 * s), 6.5 * s, side);
-      _stroke(canvas, body, 8.5 * s, AppColors.caterpillarLight.withValues(alpha: 0.8));
-      _stroke(canvas, body, 1.1 * s, _seam.withValues(alpha: 0.7), roundCap: false);
+    final body = points.length > bodyCells ? points.sublist(points.length - bodyCells) : points;
+    final ink = Paint()..color = MwColors.ink;
+
+    // Boğumlar: kare merkezleri ve aralarındaki orta noktalar.
+    final segs = <Offset>[];
+    for (var i = 0; i < body.length - 1; i++) {
+      segs
+        ..add(body[i])
+        ..add((body[i] + body[i + 1]) / 2);
     }
-    _paintHead(canvas, points, s);
-  }
+    final m = segs.length;
+    double radiusAt(int i) => (11 + 5 * (m <= 1 ? 1 : i / (m - 1))) * scale;
 
-  void _stroke(Canvas canvas, Path path, double width, Color color, {bool roundCap = true}) {
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = width
-        ..strokeCap = roundCap ? StrokeCap.round : StrokeCap.butt
-        ..strokeJoin = StrokeJoin.round,
-    );
-  }
-
-  /// Köşeleri [radius] ile yumuşatılmış yol; düz devam eden noktalar atlanır.
-  Path _smoothPath(List<Offset> points, double radius) {
-    final path = Path()..moveTo(points.first.dx, points.first.dy);
-    for (var i = 1; i < points.length - 1; i++) {
-      final inDir = _unit(points[i] - points[i - 1]);
-      final outDir = _unit(points[i + 1] - points[i]);
-      if ((inDir - outDir).distance < 0.001) continue;
-      final a = points[i] - inDir * radius;
-      final b = points[i] + outDir * radius;
-      path
-        ..lineTo(a.dx, a.dy)
-        ..quadraticBezierTo(points[i].dx, points[i].dy, b.dx, b.dy);
+    if (body.length > 1) {
+      final shadow = Path()..moveTo(body.first.dx, body.first.dy);
+      for (final p in body.skip(1)) {
+        shadow.lineTo(p.dx, p.dy);
+      }
+      canvas.drawPath(
+        shadow.shift(const Offset(2, 4)),
+        Paint()
+          ..color = const Color(0x40000000)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 34 * scale
+          ..strokeCap = StrokeCap.round
+          ..strokeJoin = StrokeJoin.round,
+      );
     }
-    path.lineTo(points.last.dx, points.last.dy);
-    return path;
+    for (var i = 0; i < m; i++) {
+      canvas.drawCircle(segs[i], radiusAt(i) + 3.5 * scale, ink);
+    }
+    for (var i = 0; i < m; i++) {
+      final c = segs[i];
+      final r = radiusAt(i);
+      canvas.drawCircle(
+        c,
+        r,
+        Paint()
+          ..shader = Gradient.radial(
+            c + Offset(-r * 0.3, -r * 0.4),
+            r * 1.6,
+            const [_bodyLight, MwColors.limeDeep, _bodyDark],
+            const [0, 0.55, 1],
+          ),
+      );
+      canvas.drawOval(
+        Rect.fromCenter(center: c + Offset(-r * 0.35, -r * 0.42), width: r * 0.64, height: r * 0.34),
+        Paint()..color = const Color(0x8CFFFFFF),
+      );
+      final spot = c + Offset(r * 0.1, -r * 0.5);
+      canvas
+        ..drawCircle(spot, r * 0.2, Paint()..color = MwColors.sun)
+        ..drawCircle(
+          spot,
+          r * 0.2,
+          Paint()
+            ..color = MwColors.ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 1.5 * scale,
+        );
+    }
+    paintHead(canvas, body.last, scale);
   }
 
-  Offset _unit(Offset v) => v.distance == 0 ? Offset.zero : v / v.distance;
-
-  void _paintHead(Canvas canvas, List<Offset> points, double s) {
-    final heading = points.length > 1
-        ? _unit(points.last - points[points.length - 2])
-        : const Offset(0, 1);
-    // Baş dönmez; gözler ve ağız gidiş yönüne 2 birim kayar.
-    final look = heading * 2;
-
+  /// Ana ekrandaki tırtılın yüzü; tasarımda 6×6 karede yarıçap 23,5.
+  static void paintHead(Canvas canvas, Offset at, double scale) {
+    final ink = Paint()..color = MwColors.ink;
+    Paint stroke(double w) => Paint()
+      ..color = MwColors.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = w
+      ..strokeCap = StrokeCap.round;
     canvas
       ..save()
-      ..translate(points.last.dx, points.last.dy)
-      ..scale(s);
-
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(2, 4), width: 34, height: 30),
-      Paint()..color = const Color(0xFF000000).withValues(alpha: 0.14),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(-6, -15)
-        ..cubicTo(-8, -21, -11, -24, -13, -26)
-        ..moveTo(6, -15)
-        ..cubicTo(8, -21, 11, -24, 13, -26),
-      Paint()
-        ..color = _seam
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.6
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.drawCircle(
-      Offset.zero,
-      17,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.24, -0.4),
-          radius: 0.8,
-          colors: [AppColors.caterpillarHeadLight, AppColors.caterpillarHeadDark],
-        ).createShader(const Rect.fromLTWH(-17, -17, 34, 34)),
-    );
-    canvas.drawCircle(
-      Offset.zero,
-      17,
-      Paint()
-        ..color = AppColors.caterpillarLine
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.3,
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(-5, -8), width: 14, height: 7),
-      Paint()..color = const Color(0xFFFFFFFF).withValues(alpha: 0.3),
-    );
-
-    final eye = Paint()..color = _faceInk;
-    final glint = Paint()..color = const Color(0xFFFFFFFF);
-    for (final x in const [-5.5, 5.5]) {
-      final c = Offset(x, 0) + look;
+      ..translate(at.dx, at.dy)
+      ..scale(scale);
+    // Antenler
+    canvas
+      ..drawPath(
+          Path()
+            ..moveTo(-8, -18)
+            ..cubicTo(-11, -30, -20, -34, -24, -30),
+          stroke(2.6))
+      ..drawPath(
+          Path()
+            ..moveTo(8, -18)
+            ..cubicTo(10, -31, 19, -36, 24, -32),
+          stroke(2.6));
+    for (final o in const [Offset(-24, -30), Offset(24, -32)]) {
       canvas
-        ..drawOval(Rect.fromCenter(center: c, width: 4.8, height: 5.6), eye)
-        ..drawCircle(c + const Offset(0.7, -0.9), 0.8, glint);
+        ..drawCircle(o, 3.6, Paint()..color = MwColors.sun)
+        ..drawCircle(o, 3.6, stroke(2));
     }
-    final smile = Offset(0, 0) + look;
-    canvas.drawPath(
-      Path()
-        ..moveTo(smile.dx - 2.6, smile.dy + 6.5)
-        ..quadraticBezierTo(smile.dx, smile.dy + 8.5, smile.dx + 2.6, smile.dy + 6.5),
-      Paint()
-        ..color = _faceInk
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 1.5
-        ..strokeCap = StrokeCap.round,
-    );
-    canvas.restore();
+    // Kafa
+    canvas
+      ..drawCircle(Offset.zero, 23.5, ink)
+      ..drawCircle(Offset.zero, 20.5, Paint()..color = MwColors.lime);
+    canvas
+      ..save()
+      ..translate(-8, -12)
+      ..rotate(-0.44)
+      ..drawOval(Rect.fromCenter(center: Offset.zero, width: 14, height: 7), Paint()..color = const Color(0x99FFFFFF))
+      ..restore();
+    // Gözler
+    for (final x in const [-7.0, 8.0]) {
+      final eye = Rect.fromCenter(center: Offset(x, -1), width: 13, height: 15);
+      canvas
+        ..drawOval(eye, Paint()..color = MwColors.white)
+        ..drawOval(eye, stroke(2));
+      canvas
+        ..drawCircle(Offset(x + 2, 0), 4, ink)
+        ..drawCircle(Offset(x + 3.4, -2), 1.6, Paint()..color = MwColors.white);
+    }
+    // Yanaklar ve ağız
+    final blush = Paint()..color = MwColors.blush;
+    canvas
+      ..drawOval(Rect.fromCenter(center: const Offset(-15, 8), width: 7.6, height: 4.4), blush)
+      ..drawOval(Rect.fromCenter(center: const Offset(16, 8), width: 7.6, height: 4.4), blush);
+    final mouth = Path()
+      ..moveTo(-5, 9)
+      ..quadraticBezierTo(1, 17, 7, 9)
+      ..close();
+    canvas
+      ..drawPath(mouth, ink)
+      ..drawPath(mouth, stroke(2)..strokeJoin = StrokeJoin.round)
+      ..restore();
   }
 }

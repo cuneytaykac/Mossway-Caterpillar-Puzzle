@@ -1,46 +1,38 @@
-import 'package:material_ui/material_ui.dart';
+import 'dart:math' as math;
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../../core/app_info.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/router/app_routes.dart';
-import '../../../core/theme/app_colors.dart';
-import '../../../core/theme/app_text_styles.dart';
-import '../../../core/widgets/leaf_button.dart';
-import '../../../core/widgets/meadow_background.dart';
-import '../../../core/widgets/pebble.dart';
+import '../../../core/theme/mw_colors.dart';
+import '../../../core/theme/mw_text.dart';
+import '../../../core/widgets/mw/forest_background.dart';
+import '../../../core/widgets/mw/leaf_mark.dart';
+import '../../../core/widgets/mw/mini_butterfly.dart';
+import '../../../core/widgets/mw/mw_button.dart';
+import '../../../core/widgets/mw/mw_icon_button.dart';
 import 'home_view_model.dart';
 import 'state/home_state.dart';
-import 'widgets/garden_card.dart';
-import 'widgets/hero_caterpillar.dart';
-import '../../../core/widgets/leaf_counter.dart';
-import 'widgets/rule_teaser.dart';
+import 'widgets/level_map.dart';
 
-/// Ana ekran (tasarım: Bot-Ana).
+/// Ana ekran: bölüm haritası, üstte sayaçlar, altta bahçe, Oyna ve ayarlar.
 class HomeScreen extends ConsumerWidget {
   const HomeScreen({super.key});
-
-  /// Oyunun adı henüz belli değil; tasarımdaki yer tutucu.
-  static const gameTitle = AppInfo.name;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final home = ref.watch(homeViewModelProvider);
     return Scaffold(
-      body: MeadowBackground(
-        child: SafeArea(
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(20, 24, 20, 28),
-            child: switch (home) {
-              AsyncData(:final value) => _HomeBody(state: value),
-              AsyncError() => Center(
-                  child: Text(context.strings.loadFailed, style: AppTextStyles.body),
-                ),
-              _ => const Center(child: CircularProgressIndicator(color: AppColors.sage700)),
-            },
-          ),
-        ),
+      backgroundColor: MwColors.forest,
+      body: ForestBackground(
+        child: switch (home) {
+          AsyncData(:final value) => _HomeBody(state: value),
+          AsyncError() => Center(child: Text(context.strings.loadFailed, style: MwText.body(16))),
+          _ => const Center(child: CircularProgressIndicator(color: MwColors.lime)),
+        },
       ),
     );
   }
@@ -51,95 +43,124 @@ class _HomeBody extends StatelessWidget {
 
   final HomeState state;
 
-  void _note(BuildContext context, String message) {
-    ScaffoldMessenger.of(context)
-      ..hideCurrentSnackBar()
-      ..showSnackBar(SnackBar(content: Text(message)));
-  }
-
   @override
   Widget build(BuildContext context) {
     final strings = context.strings;
-    final teaser = switch ((state.nextRule, state.nextRuleLevel)) {
-      (final rule?, final level?) when level == state.playLevel => strings.newRuleNow(rule),
-      (final rule?, final level?) => strings.newRuleAt(level, rule),
-      _ => null,
-    };
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
+    final caption = state.allDone
+        ? strings.allLevelsDone
+        : '${strings.level(state.playLevel)} · ${strings.difficulty(state.difficulty)}';
+    return Stack(
       children: [
-        // Üst çubuk: ayarlar ve yaprak sayacı.
-        Padding(
-          padding: const EdgeInsets.only(top: 22),
-          child: Row(
-            children: [
-              Pebble(
-                face: AppColors.stone300,
-                edge: AppColors.stone500,
-                width: 48,
-                height: 48,
-                semanticLabel: strings.settings,
-                onTap: () => context.go(AppRoutes.settings),
-                child: const Icon(Icons.settings_outlined, size: 22, color: Color(0xFF2B1E12)),
-              ),
-              const Spacer(),
-              LeafCounter(count: state.leavesEaten),
-            ],
+        Positioned.fill(
+          child: LevelMap(
+            levelCount: state.levelCount,
+            currentLevel: state.allDone ? 0 : state.playLevel,
+            highestCompleted: state.highestCompleted,
+            onOpen: (level) => context.go(AppRoutes.level(level)),
+            bottomInset: 230 + MediaQuery.paddingOf(context).bottom,
+            topInset: 130 + MediaQuery.paddingOf(context).top,
           ),
         ),
-        const SizedBox(height: 12),
-        // Görsel, oyun adı ve alt başlık.
-        Column(
-          children: [
-            const HeroCaterpillar(width: 300),
-            Transform.translate(
-              offset: const Offset(0, -8),
-              child: Text(HomeScreen.gameTitle, style: AppTextStyles.titleLarge),
-            ),
-            Text(
-              strings.homeTagline,
-              textAlign: TextAlign.center,
-              style: AppTextStyles.body.copyWith(fontWeight: FontWeight.w800, color: const Color(0xFF55603F)),
-            ),
-          ],
-        ),
-        const SizedBox(height: 18),
-        LeafButton(
-          height: 80,
-          label: state.allDone ? strings.playAgain : strings.play,
-          caption: strings.levelWithDifficulty(state.playLevel, state.difficulty),
-          onPressed: () => context.go(AppRoutes.level(state.playLevel)),
-        ),
-        const SizedBox(height: 18),
-        Row(
-          children: [
-            Expanded(
-              child: GardenCard(
-                butterflies: state.butterflies,
-                slots: state.gardenSlots,
-                onTap: () => context.go(AppRoutes.garden),
+        // Üst sayaçlar
+        Positioned(
+          left: 16,
+          right: 16,
+          top: 0,
+          child: SafeArea(
+            bottom: false,
+            child: Padding(
+              padding: const EdgeInsets.only(top: 12),
+              child: Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  MwCounter(
+                    leading: const LeafMark(size: 28),
+                    value: _thousands(state.leavesEaten),
+                    semanticLabel: strings.leavesEatenLabel(state.leavesEaten),
+                  ),
+                  MwCounter(
+                    leading: Container(
+                      width: 28,
+                      height: 28,
+                      decoration: const BoxDecoration(color: MwColors.berry, shape: BoxShape.circle),
+                    ),
+                    value: '${state.totalButterflies}',
+                    semanticLabel: strings.butterfliesCount(state.butterflies, state.gardenSlots),
+                  ),
+                ],
               ),
             ),
-            const SizedBox(width: 12),
-            Pebble(
-              face: AppColors.honey500,
-              edge: AppColors.honey700,
-              width: 84,
-              height: 84,
-              variantB: true,
-              semanticLabel: strings.removeAds,
-              onTap: () => _note(context, strings.purchasesInStoreVersion),
-              child: Text(
-                strings.removeAdsShort,
-                textAlign: TextAlign.center,
-                style: AppTextStyles.label.copyWith(fontSize: 12, letterSpacing: 0, height: 1.15),
+          ),
+        ),
+        // Alt çubuk
+        Positioned(
+          left: 0,
+          right: 0,
+          bottom: 0,
+          child: SafeArea(
+            top: false,
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 18),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.only(left: 2, bottom: 14),
+                    child: Transform.rotate(
+                      angle: -4 * math.pi / 180,
+                      child: Text(AppInfo.name, style: MwText.display(30, color: MwColors.lime)),
+                    ),
+                  ),
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    children: [
+                      MwIconButton(
+                        tooltip: strings.butterflyGarden,
+                        size: 60,
+                        filled: MwColors.berry,
+                        onPressed: () => context.go(AppRoutes.garden),
+                        child: const MiniButterfly(upper: MwColors.white, width: 34),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: MwButton(
+                          label: strings.play,
+                          caption: caption,
+                          height: 74,
+                          fontSize: 32,
+                          onPressed: () => context.go(AppRoutes.level(state.playLevel)),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      Padding(
+                        padding: const EdgeInsets.only(bottom: 5),
+                        child: MwIconButton(
+                          icon: Icons.settings_rounded,
+                          tooltip: strings.settings,
+                          size: 60,
+                          onPressed: () => context.go(AppRoutes.settings),
+                        ),
+                      ),
+                    ],
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
-        const Spacer(),
-        if (teaser != null) Center(child: RuleTeaser(text: teaser)),
       ],
     );
+  }
+
+  /// 1284 → "1.284"
+  static String _thousands(int n) {
+    final s = '$n';
+    final b = StringBuffer();
+    for (var i = 0; i < s.length; i++) {
+      if (i > 0 && (s.length - i) % 3 == 0) b.write('.');
+      b.write(s[i]);
+    }
+    return b.toString();
   }
 }

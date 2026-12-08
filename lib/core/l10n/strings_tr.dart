@@ -178,4 +178,43 @@ final class TrStrings extends AppStrings {
   String get consentInStoreVersion => 'Reklam izinleri mağaza sürümünde gelecek';
   @override
   String get privacyPolicySoon => 'Gizlilik politikası sayfası hazırlanıyor';
+
+  @override
+  String get leavesUnit => 'yaprak';
+  @override
+  String get loading => 'Yapraklar hazırlanıyor…';
+  @override
+  String get subtitle => 'Tırtıl Bulmacası';
+  @override
+  String plusLeaves(int count) => '+$count yaprak';
+  @override
+  String newSpecies(String name) => 'Yeni tür: $name';
+  @override
+  String currentLanguage(String name) => 'Şu an: $name';
+  @override
+  String get close => 'Kapat';
+  @override
+  String get removeAdsTagline => 'Bölümler arasında kesinti olmadan, sadece sen ve tarla.';
+  @override
+  List<String> get adBenefits => ['Bölüm aralarında reklam yok', 'Tek seferlik ödeme, abonelik yok', 'Aynı mağaza hesabında geri yüklenir'];
+  @override
+  String buyFor(String price) => 'Satın al · $price';
+  @override
+  String get storeNote => 'Ödeme App Store ya da Google Play hesabından alınır.';
+  @override
+  String get wingspan => 'Kanat açıklığı';
+  @override
+  String get habitat => 'Nerede yaşar';
+  @override
+  String get funFact => 'İlginç bilgi';
+  @override
+  String get collection => 'Koleksiyon';
+  @override
+  String earnedAt(int levelId) => 'Bölüm $levelId\'de kazandın';
+  @override
+  String get newBadge => 'Yeni';
+  @override
+  String get nextSlot => 'Sıradaki';
+  @override
+  String get butterflyLevel => 'Bu bölümün sonunda kelebek var';
 }

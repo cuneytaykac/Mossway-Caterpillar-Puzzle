@@ -1,30 +1,35 @@
+import 'package:google_fonts/google_fonts.dart';
 import 'package:material_ui/material_ui.dart';
 
-import 'app_colors.dart';
-import 'app_text_styles.dart';
+import 'mw_colors.dart';
+import 'mw_text.dart';
 
 abstract final class AppTheme {
   static ThemeData light() {
     final scheme = ColorScheme.fromSeed(
-      seedColor: AppColors.sage500,
-      surface: AppColors.meadow100,
-      onSurface: AppColors.ink,
-      primary: AppColors.sage500,
-      onPrimary: AppColors.ink,
-      error: AppColors.error,
+      seedColor: MwColors.leafGreen,
+      brightness: Brightness.dark,
+      surface: MwColors.forest,
+      onSurface: MwColors.white,
+      primary: MwColors.lime,
+      onPrimary: MwColors.ink,
+      secondary: MwColors.sun,
+      onSecondary: MwColors.ink,
+      error: MwColors.error,
     );
     return ThemeData(
       useMaterial3: true,
       colorScheme: scheme,
-      scaffoldBackgroundColor: AppColors.meadow100,
-      textTheme: TextTheme(
-        displayLarge: AppTextStyles.display,
-        headlineLarge: AppTextStyles.titleLarge,
-        headlineMedium: AppTextStyles.titleMedium,
-        bodyLarge: AppTextStyles.bodyLarge,
-        bodyMedium: AppTextStyles.body,
-        bodySmall: AppTextStyles.caption,
-        labelSmall: AppTextStyles.label,
+      scaffoldBackgroundColor: MwColors.forest,
+      textTheme: GoogleFonts.rubikTextTheme(ThemeData(brightness: Brightness.dark).textTheme),
+      snackBarTheme: SnackBarThemeData(
+        backgroundColor: MwColors.cream,
+        contentTextStyle: MwText.body(14, weight: FontWeight.w700, color: MwColors.ink),
+        behavior: SnackBarBehavior.floating,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(14),
+          side: const BorderSide(color: MwColors.ink, width: 2.5),
+        ),
       ),
     );
   }

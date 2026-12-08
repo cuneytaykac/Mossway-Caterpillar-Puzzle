@@ -178,4 +178,43 @@ final class PtStrings extends AppStrings {
   String get consentInStoreVersion => 'As permissões de anúncios chegam na versão da loja';
   @override
   String get privacyPolicySoon => 'A página da política de privacidade está sendo preparada';
+
+  @override
+  String get leavesUnit => 'folhas';
+  @override
+  String get loading => 'Preparando as folhas…';
+  @override
+  String get subtitle => 'Quebra-cabeça da lagarta';
+  @override
+  String plusLeaves(int count) => '+$count folhas';
+  @override
+  String newSpecies(String name) => 'Nova espécie: $name';
+  @override
+  String currentLanguage(String name) => 'Agora: $name';
+  @override
+  String get close => 'Fechar';
+  @override
+  String get removeAdsTagline => 'Sem interrupções entre as fases — só você e o campo.';
+  @override
+  List<String> get adBenefits => ['Sem anúncios entre as fases', 'Pagamento único, sem assinatura', 'Restaurável na mesma conta da loja'];
+  @override
+  String buyFor(String price) => 'Comprar · $price';
+  @override
+  String get storeNote => 'O pagamento é cobrado na sua conta da App Store ou do Google Play.';
+  @override
+  String get wingspan => 'Envergadura';
+  @override
+  String get habitat => 'Onde vive';
+  @override
+  String get funFact => 'Curiosidade';
+  @override
+  String get collection => 'Coleção';
+  @override
+  String earnedAt(int levelId) => 'Ganha na fase $levelId';
+  @override
+  String get newBadge => 'Nova';
+  @override
+  String get nextSlot => 'Próxima';
+  @override
+  String get butterflyLevel => 'Uma borboleta espera no fim desta fase';
 }

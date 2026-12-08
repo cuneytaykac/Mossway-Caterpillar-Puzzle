@@ -22,6 +22,15 @@ abstract class HomeState with _$HomeState {
     /// Bitirilen bölümlerde yenen toplam yaprak.
     required int leavesEaten,
 
+    /// Paketteki bölüm sayısı (haritanın uzunluğu).
+    required int levelCount,
+
+    /// Bitirilen en yüksek bölüm.
+    required int highestCompleted,
+
+    /// Şimdiye kadar kazanılan bütün kelebekler.
+    required int totalButterflies,
+
     /// Bahçedeki kelebek sayısı ve bahçenin kapasitesi.
     required int butterflies,
     required int gardenSlots,

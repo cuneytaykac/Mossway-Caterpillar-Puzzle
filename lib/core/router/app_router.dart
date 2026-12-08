@@ -5,13 +5,23 @@ import '../../features/complete/presentation/level_complete_screen.dart';
 import '../../features/game/presentation/game_screen.dart';
 import '../../features/garden/presentation/garden_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/settings/presentation/remove_ads_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
+import '../../features/splash/presentation/splash_screen.dart';
 import 'app_routes.dart';
 
 final appRouterProvider = Provider<GoRouter>((ref) {
   final router = GoRouter(
-    initialLocation: AppRoutes.home,
+    initialLocation: AppRoutes.splash,
     routes: [
+      GoRoute(
+        path: AppRoutes.splash,
+        builder: (context, state) => const SplashScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.removeAds,
+        builder: (context, state) => const RemoveAdsScreen(),
+      ),
       GoRoute(
         path: AppRoutes.home,
         builder: (context, state) => const HomeScreen(),

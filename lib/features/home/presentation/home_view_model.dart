@@ -42,6 +42,9 @@ class HomeViewModel extends Notifier<AsyncValue<HomeState>> {
     return HomeState(
       playLevel: playLevel,
       allDone: allDone,
+      levelCount: levels.length,
+      highestCompleted: progress.highestCompleted,
+      totalButterflies: progress.butterflies,
       difficulty: DifficultyRanking(levels).tierOf(levels[playLevel - 1]),
       leavesEaten: ref.watch(leafTotalProvider),
       butterflies: garden.filled,

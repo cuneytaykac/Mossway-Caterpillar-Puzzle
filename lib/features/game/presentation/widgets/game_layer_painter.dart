@@ -1,17 +1,21 @@
+import 'dart:math' as math;
+
 import 'package:flutter/animation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:google_fonts/google_fonts.dart';
 
-import '../../../../core/theme/app_colors.dart';
+import '../../../../core/painting/path_effects.dart';
+import '../../../../core/theme/mw_colors.dart';
 import '../../../level/domain/cell.dart';
 import '../../../level/domain/level.dart';
 import '../../../level/domain/wall.dart';
 import 'board_geometry.dart';
+import 'board_painter.dart';
 import 'caterpillar_drawing.dart';
-import '../../../../core/painting/path_effects.dart';
+import 'leaf_shapes.dart';
 
-/// Oyun alanının değişen katmanı (tasarım: Bot-Bolum, Bot-Hata, Bot-Ipucu):
-/// yenmiş toprak izi, ipucu, çitler, böğürtlenler, tırtıl ve hata halkası.
+/// Oyun alanının değişen katmanı: yenmiş kareler, çitler, böğürtlenler,
+/// ipucu, tırtıl ve hata işareti.
 class GameLayerPainter extends CustomPainter {
   GameLayerPainter({
     required this.level,
@@ -19,6 +23,7 @@ class GameLayerPainter extends CustomPainter {
     required this.hint,
     required this.rejectMarker,
     this.eatProgress = 1,
+    this.pulse = 0,
   });
 
   final Level level;
@@ -29,203 +34,228 @@ class GameLayerPainter extends CustomPainter {
   /// Son yenen böğürtlenin küçülme animasyonu (0: tam boy, 1: kayboldu).
   final double eatProgress;
 
+  /// Sıradaki böğürtlenin ve ipucunun yanıp sönmesi (0–1, döngüsel).
+  final double pulse;
+
   static const _caterpillar = CaterpillarDrawing();
-  static const _crumb = Color(0xFF7A644F);
-  static const _errorRing = Color(0xFFA8546A);
-  static const _errorTrail = Color(0xFFB86A7E);
 
   @override
   void paint(Canvas canvas, Size size) {
     final g = BoardGeometry(gridSize: level.size, side: size.width);
-    final s = g.cellSize / 50;
-    final points = [for (final c in path) g.centerOf(c)];
-
-    _paintTrail(canvas, points, g, s);
-    for (final wall in level.walls) {
-      _paintFence(canvas, g, wall, s);
+    final k = g.scale;
+    final trailEnd = path.length - CaterpillarDrawing.bodyCells;
+    for (var i = 0; i < path.length; i++) {
+      final cell = path[i];
+      BoardPainter.paintTile(canvas, g, cell, eaten: true);
+      if (i < trailEnd) {
+        LeafShapes.paintStub(canvas, g.centerOf(cell), g.cellSize * 0.82, LeafShapes.angleOf(cell.row, cell.col));
+      }
     }
-    _paintHint(canvas, g, s);
+    for (final wall in level.walls) {
+      _paintFence(canvas, g, wall);
+    }
     final eaten = path.toSet();
+    final next = _nextBerry(eaten);
     for (var i = 0; i < level.numbers.length; i++) {
       final cell = level.numbers[i];
-      if (!eaten.contains(cell)) _paintBerry(canvas, g.centerOf(cell), s, i + 1);
+      if (!eaten.contains(cell)) _paintBerry(canvas, g.centerOf(cell), g.cellSize * 0.8, k, i + 1, cell == next);
     }
-    _caterpillar.paint(canvas, points, g.cellSize);
-    _paintEatenBerry(canvas, g, s);
-    _paintRejection(canvas, g, s);
+    _paintHint(canvas, g);
+    _caterpillar.paint(canvas, [for (final c in path) g.centerOf(c)], k);
+    for (final cell in path) {
+      final dir = level.exitDirectionOf(cell);
+      if (dir != null) {
+        final c = g.centerOf(cell) + Offset(g.cellSize * 0.32, -g.cellSize * 0.32);
+        BoardPainter.paintArrowBadge(canvas, c, math.max(9.0, g.cellSize * 0.2), dir);
+      }
+    }
+    _paintEatenBerry(canvas, g);
+    _paintRejection(canvas, g);
   }
 
-  Path _polyline(List<Offset> points) {
-    final p = Path()..moveTo(points.first.dx, points.first.dy);
-    for (final o in points.skip(1)) {
-      p.lineTo(o.dx, o.dy);
+  Cell? _nextBerry(Set<Cell> eaten) {
+    for (final c in level.numbers) {
+      if (!eaten.contains(c)) return c;
     }
-    return p;
+    return null;
   }
 
-  /// Yaprak kalkar, yerinde toprak ve kırıntılar kalır.
-  void _paintTrail(Canvas canvas, List<Offset> points, BoardGeometry g, double s) {
-    if (points.isEmpty) return;
-    final trail = _polyline(points);
-    canvas.drawPath(
-      trail,
-      Paint()
-        ..color = AppColors.soil700
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = g.cellSize * 0.98
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-    if (points.length == 1) {
-      canvas.drawCircle(points.first, g.cellSize * 0.49, Paint()..color = AppColors.soil700);
+  /// Çit: iki kare arasındaki boşlukta ahşap çubuk, uçlarında direk.
+  void _paintFence(Canvas canvas, BoardGeometry g, Wall wall) {
+    final ra = g.rectOf(wall.a);
+    final rb = g.rectOf(wall.b);
+    final Rect bar;
+    final Offset p1, p2;
+    if (wall.isBetweenRows) {
+      final y = (ra.center.dy + rb.center.dy) / 2;
+      bar = Rect.fromLTRB(ra.left - 3, y - 4, ra.right + 3, y + 4);
+      p1 = Offset(ra.left - 2, y);
+      p2 = Offset(ra.right + 2, y);
+    } else {
+      final x = (ra.center.dx + rb.center.dx) / 2;
+      bar = Rect.fromLTRB(x - 4, ra.top - 3, x + 4, ra.bottom + 3);
+      p1 = Offset(x, ra.top - 2);
+      p2 = Offset(x, ra.bottom + 2);
     }
-    final crumb = Paint()..color = _crumb.withValues(alpha: 0.5);
-    for (final p in PathEffects.dotsAlong(trail.shift(Offset(6 * s, 8 * s)), 10 * s)) {
-      canvas.drawCircle(p, 1.5 * s, crumb);
-    }
-  }
-
-  /// Çit: iki hücre arasındaki kenarda ahşap direk, uçlarında topuz.
-  void _paintFence(Canvas canvas, BoardGeometry g, Wall wall, double s) {
-    final mid = (g.centerOf(wall.a) + g.centerOf(wall.b)) / 2;
-    final half = 21 * s;
-    final along = wall.isBetweenRows ? Offset(half, 0) : Offset(0, half);
-    final start = mid - along;
-    final end = mid + along;
+    final outline = Paint()
+      ..color = MwColors.ink
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5;
+    final rr = RRect.fromRectAndRadius(bar, const Radius.circular(4));
     canvas
-      ..drawLine(
-        start,
-        end,
+      ..drawRRect(rr, Paint()..color = MwColors.fence)
+      ..drawRRect(rr, outline);
+    for (final p in [p1, p2]) {
+      canvas
+        ..drawCircle(p, 5, Paint()..color = MwColors.fencePost)
+        ..drawCircle(p, 5, outline);
+    }
+  }
+
+  void _paintBerry(Canvas canvas, Offset center, double diameter, double k, int number, bool isNext,
+      {double opacity = 1}) {
+    final r = diameter / 2;
+    if (isNext) {
+      final t = Curves.easeOut.transform(pulse);
+      canvas.drawCircle(
+        center,
+        r * (0.9 + 0.6 * t),
         Paint()
-          ..color = AppColors.wood700
-          ..strokeWidth = 9 * s
-          ..strokeCap = StrokeCap.round,
-      )
-      ..drawLine(
-        start - Offset(s, s),
-        end - Offset(s, s),
-        Paint()
-          ..color = AppColors.wood300
-          ..strokeWidth = 4 * s
-          ..strokeCap = StrokeCap.round,
+          ..color = MwColors.sun.withValues(alpha: 0.9 * (1 - t))
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 3,
       );
-    final post = Paint()..color = AppColors.wood700;
+    }
+    final circle = Path()..addOval(Rect.fromCircle(center: center, radius: r));
     canvas
-      ..drawCircle(start, 6 * s, post)
-      ..drawCircle(end, 6 * s, post);
+      ..save()
+      ..clipPath(circle)
+      ..drawCircle(center, r, Paint()..color = MwColors.berryDeep.withValues(alpha: opacity))
+      ..drawCircle(center + Offset(-r * 0.12, -r * 0.15), r * 0.92, Paint()..color = MwColors.berry.withValues(alpha: opacity))
+      ..restore();
+    canvas.drawCircle(
+      center,
+      r - 1.5,
+      Paint()
+        ..color = MwColors.ink.withValues(alpha: opacity)
+        ..style = PaintingStyle.stroke
+        ..strokeWidth = 3,
+    );
+    // Sapındaki küçük yaprak
+    final ck = math.min(1.4, math.max(0.7, k));
+    final cap = RRect.fromRectAndCorners(
+      Rect.fromLTWH(center.dx, center.dy - r - 4, 12 * ck, 8 * ck),
+      topRight: const Radius.circular(8),
+      bottomLeft: const Radius.circular(8),
+    );
+    canvas
+      ..drawRRect(cap, Paint()..color = const Color(0xFF5FB548).withValues(alpha: opacity))
+      ..drawRRect(
+        cap,
+        Paint()
+          ..color = MwColors.ink.withValues(alpha: opacity)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2,
+      );
+    final text = TextPainter(
+      text: TextSpan(
+        text: '$number',
+        style: GoogleFonts.lilitaOne(fontSize: diameter * 0.5, color: MwColors.white.withValues(alpha: opacity), height: 1),
+      ),
+      textDirection: TextDirection.ltr,
+    )..layout();
+    text.paint(canvas, center - Offset(text.width / 2, text.height / 2));
   }
 
-  /// İpucu: baştan sıradaki hücrelere parlayan yol ve bal rengi noktalar.
-  void _paintHint(Canvas canvas, BoardGeometry g, double s) {
+  /// İpucu: baştan sıradaki karelere sarı kesik yol, parlayan halkalar ve
+  /// 1-2-3 rozetleri.
+  void _paintHint(Canvas canvas, BoardGeometry g) {
     if (hint.isEmpty || path.isEmpty) return;
-    final route = _polyline([g.centerOf(path.last), for (final c in hint) g.centerOf(c)]);
-    canvas.drawPath(
-      route,
-      Paint()
-        ..color = AppColors.hintGlow.withValues(alpha: 0.55)
-        ..style = PaintingStyle.stroke
-        ..strokeWidth = 35 * s
-        ..strokeCap = StrokeCap.round
-        ..strokeJoin = StrokeJoin.round,
-    );
-    final dot = Paint()..color = AppColors.honey500;
-    for (final p in PathEffects.dotsAlong(route, 14 * s)) {
-      canvas.drawCircle(p, 3 * s, dot);
+    final k = g.scale;
+    final route = Path()..moveTo(g.centerOf(path.last).dx, g.centerOf(path.last).dy);
+    for (final c in hint) {
+      route.lineTo(g.centerOf(c).dx, g.centerOf(c).dy);
+    }
+    final dot = Paint()..color = MwColors.sun;
+    for (final p in PathEffects.dotsAlong(route, 16 * k)) {
+      canvas.drawCircle(p, 5 * k, dot);
+    }
+    final glow = 0.35 + 0.45 * (1 - (2 * pulse - 1).abs());
+    for (var i = 0; i < hint.length; i++) {
+      final c = g.centerOf(hint[i]);
+      canvas.drawCircle(
+        c,
+        g.cellSize * 0.46,
+        Paint()
+          ..color = MwColors.sun.withValues(alpha: glow)
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 4,
+      );
+      final b = c + Offset(g.cellSize * 0.3, -g.cellSize * 0.3);
+      canvas
+        ..drawCircle(b, 9, dot)
+        ..drawCircle(
+          b,
+          9,
+          Paint()
+            ..color = MwColors.ink
+            ..style = PaintingStyle.stroke
+            ..strokeWidth = 2,
+        );
+      final t = TextPainter(
+        text: TextSpan(
+          text: '${i + 1}',
+          style: GoogleFonts.rubik(fontSize: 11, fontWeight: FontWeight.w800, color: MwColors.ink, height: 1),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      t.paint(canvas, b - Offset(t.width / 2, t.height / 2));
     }
   }
 
   /// Az önce yenen böğürtlen tırtılın başında küçülerek kaybolur.
-  void _paintEatenBerry(Canvas canvas, BoardGeometry g, double s) {
+  void _paintEatenBerry(Canvas canvas, BoardGeometry g) {
     if (eatProgress >= 1 || path.isEmpty) return;
     final number = level.numberAt(path.last);
     if (number == null) return;
     final shrink = 1 - Curves.easeIn.transform(eatProgress);
-    canvas.saveLayer(null, Paint()..color = Color.fromRGBO(0, 0, 0, shrink));
-    _paintBerry(canvas, g.centerOf(path.last), s * shrink, number);
-    canvas.restore();
+    _paintBerry(canvas, g.centerOf(path.last), g.cellSize * 0.8 * shrink, g.scale * shrink, number, false,
+        opacity: shrink);
   }
 
-  void _paintBerry(Canvas canvas, Offset center, double s, int number) {
-    canvas
-      ..save()
-      ..translate(center.dx, center.dy)
-      ..scale(s);
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(0, 13.5), width: 25.6, height: 7.6),
-      Paint()..color = const Color(0x33000000),
-    );
-    canvas.drawCircle(
-      Offset.zero,
-      15,
-      Paint()
-        ..shader = const RadialGradient(
-          center: Alignment(-0.24, -0.36),
-          radius: 0.75,
-          colors: [AppColors.berry300, Color(0xFF4A1F3A)],
-        ).createShader(const Rect.fromLTWH(-15, -15, 30, 30)),
-    );
-    canvas.drawOval(
-      Rect.fromCenter(center: const Offset(-5.2, -6), width: 6.6, height: 4),
-      Paint()..color = const Color(0x73FFFFFF),
-    );
-    canvas.drawPath(
-      Path()
-        ..moveTo(1, -15)
-        ..quadraticBezierTo(4, -21, 10, -22)
-        ..quadraticBezierTo(8, -16, 1, -15)
-        ..close(),
-      Paint()..color = AppColors.leaf700,
-    );
-    final text = TextPainter(
-      text: TextSpan(
-        text: '$number',
-        style: GoogleFonts.fraunces(
-          fontSize: 15.8,
-          fontWeight: FontWeight.w600,
-          color: AppColors.paper,
-          height: 1,
-        ),
-      ),
-      textDirection: TextDirection.ltr,
-    )..layout();
-    text.paint(canvas, Offset(-text.width / 2, -text.height / 2 + 0.5));
-    canvas.restore();
-  }
-
-  /// Reddedilen hamle: baştan hedefe soluk pembe iz, kesik çizgili halka, ✕ rozeti.
-  void _paintRejection(Canvas canvas, BoardGeometry g, double s) {
+  /// Reddedilen kare: kırmızı kesik çerçeve ve "!" rozeti.
+  void _paintRejection(Canvas canvas, BoardGeometry g) {
     final target = rejectMarker;
-    if (target == null || path.isEmpty) return;
-    final head = g.centerOf(path.last);
-    final center = g.centerOf(target);
-    if (path.last.isAdjacentTo(target)) {
-      canvas.drawLine(
-        head,
-        center,
-        Paint()
-          ..color = _errorTrail.withValues(alpha: 0.55)
-          ..strokeWidth = 25 * s
-          ..strokeCap = StrokeCap.round,
-      );
-    }
-    final ring = Path()..addOval(Rect.fromCircle(center: center, radius: 21 * s));
+    if (target == null) return;
+    final k = g.scale;
+    final rect = g.rectOf(target).inflate(2);
+    final rr = RRect.fromRectAndRadius(rect, Radius.circular(14 * k));
+    canvas.drawRRect(rr, Paint()..color = MwColors.error.withValues(alpha: 0.25));
     canvas.drawPath(
-      PathEffects.dashed(ring, 6 * s, 5 * s),
+      PathEffects.dashed(Path()..addRRect(rr), 7, 5),
       Paint()
-        ..color = _errorRing
+        ..color = MwColors.errorRing
         ..style = PaintingStyle.stroke
-        ..strokeWidth = 4 * s,
+        ..strokeWidth = 4,
     );
-    final badge = center + Offset(0, -31 * s);
-    canvas.drawCircle(badge, 11 * s, Paint()..color = _errorRing);
-    final cross = Paint()
-      ..color = const Color(0xFFFFFFFF)
-      ..strokeWidth = 3 * s
-      ..strokeCap = StrokeCap.round;
-    final d = 4 * s;
+    final b = Offset(rect.right - 4, rect.top + 4);
     canvas
-      ..drawLine(badge + Offset(-d, -d), badge + Offset(d, d), cross)
-      ..drawLine(badge + Offset(d, -d), badge + Offset(-d, d), cross);
+      ..drawCircle(b, 11, Paint()..color = MwColors.error)
+      ..drawCircle(
+        b,
+        11,
+        Paint()
+          ..color = MwColors.ink
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2.5,
+      );
+    final bang = Paint()
+      ..color = MwColors.white
+      ..strokeWidth = 3
+      ..strokeCap = StrokeCap.round;
+    canvas
+      ..drawLine(b + const Offset(0, -5), b + const Offset(0, 1.5), bang)
+      ..drawLine(b + const Offset(0, 5.5), b + const Offset(0, 5.6), bang);
   }
 
   @override
@@ -234,6 +264,6 @@ class GameLayerPainter extends CustomPainter {
       oldDelegate.path != path ||
       oldDelegate.hint != hint ||
       oldDelegate.rejectMarker != rejectMarker ||
-      oldDelegate.eatProgress != eatProgress;
+      oldDelegate.eatProgress != eatProgress ||
+      oldDelegate.pulse != pulse;
 }
-

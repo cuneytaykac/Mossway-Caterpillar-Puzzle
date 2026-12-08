@@ -1,17 +1,18 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:google_fonts/google_fonts.dart';
 
 import '../../../../core/l10n/app_strings.dart';
-import '../../../../core/theme/app_colors.dart';
-import '../../../../core/theme/app_shapes.dart';
-import '../../../../core/widgets/leaf_button.dart';
+import '../../../../core/theme/mw_colors.dart';
+import '../../../../core/theme/mw_text.dart';
+import '../../../../core/widgets/mw/mw_button.dart';
+import '../../../../core/widgets/mw/mw_chip.dart';
+import '../../../../core/widgets/mw/mw_panel.dart';
 import '../../../game/presentation/widgets/board_painter.dart';
 import '../../../game/presentation/widgets/game_layer_painter.dart';
 import '../../../level/domain/level.dart';
 import '../rule_demos.dart';
 
-/// Yeni kural kartı (tasarım: Bot-YeniKural): ekranı karartan perde ve
-/// ortada kural adı, örnek tarla, açıklama, "Anladım".
+/// Yeni kural kartı: ekranı karartan perde ve ortada kural adı, örnek tarla,
+/// açıklama, "Anladım".
 class RuleIntroCard extends StatelessWidget {
   const RuleIntroCard({super.key, required this.rule, required this.onDismiss});
 
@@ -23,62 +24,32 @@ class RuleIntroCard extends StatelessWidget {
     final strings = context.strings;
     final demo = RuleDemos.forRule(rule);
     return ColoredBox(
-      color: const Color(0x9E1E1208),
+      color: MwColors.forestNight.withValues(alpha: 0.72),
       child: SafeArea(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
-          child: Center(
-            child: Container(
-              padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
-              decoration: const BoxDecoration(
-                color: AppColors.paper,
-                borderRadius: AppShapes.paperCard,
-                boxShadow: [
-                  BoxShadow(color: AppColors.paperEdge, offset: Offset(0, 4)),
-                  BoxShadow(color: Color(0x2E1E1E14), offset: Offset(0, 10), blurRadius: 20),
-                ],
-              ),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.fromLTRB(24, 20, 24, 28),
+            child: MwCard(
+              padding: const EdgeInsets.fromLTRB(20, 22, 20, 20),
+              radius: 30,
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                    decoration: const BoxDecoration(
-                      color: AppColors.honey500,
-                      borderRadius: BorderRadius.only(
-                        topLeft: Radius.circular(10),
-                        topRight: Radius.circular(14),
-                        bottomRight: Radius.circular(10),
-                        bottomLeft: Radius.circular(14),
-                      ),
-                    ),
-                    child: Text(
-                      strings.newRuleLabel.toUpperCase(),
-                      style: GoogleFonts.nunito(
-                        fontSize: 13,
-                        fontWeight: FontWeight.w900,
-                        letterSpacing: 13 * 0.06,
-                        color: AppColors.ink,
-                      ),
-                    ),
-                  ),
+                  MwChip(label: strings.newRuleLabel, outlined: true),
                   const SizedBox(height: 12),
-                  Text(
-                    strings.ruleTitle(rule),
-                    textAlign: TextAlign.center,
-                    style: GoogleFonts.fraunces(fontSize: 30, fontWeight: FontWeight.w900, color: AppColors.ink),
-                  ),
+                  Text(strings.ruleTitle(rule),
+                      textAlign: TextAlign.center, style: MwText.display(38, color: MwColors.ink)),
                   const SizedBox(height: 12),
                   Semantics(
                     image: true,
                     label: strings.ruleExplain(rule),
                     child: DecoratedBox(
                       decoration: const BoxDecoration(
-                        borderRadius: BorderRadius.all(Radius.circular(12)),
-                        boxShadow: [BoxShadow(color: Color(0x4D140A00), offset: Offset(0, 6), blurRadius: 8)],
+                        borderRadius: BorderRadius.all(Radius.circular(16)),
+                        boxShadow: [BoxShadow(color: MwColors.ink, offset: Offset(0, 6))],
                       ),
                       child: SizedBox.square(
-                        dimension: 194,
+                        dimension: 210,
                         child: Stack(
                           fit: StackFit.expand,
                           children: [
@@ -96,21 +67,16 @@ class RuleIntroCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   Text(
                     strings.ruleExplain(rule),
                     textAlign: TextAlign.center,
-                    style: GoogleFonts.nunito(
-                      fontSize: 16,
-                      height: 1.45,
-                      fontWeight: FontWeight.w700,
-                      color: const Color(0xFF5C4A36),
-                    ),
+                    style: MwText.body(15, weight: FontWeight.w600, color: MwColors.ink, height: 1.45),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 16),
                   SizedBox(
                     width: double.infinity,
-                    child: LeafButton(height: 64, label: strings.gotIt, onPressed: onDismiss),
+                    child: MwButton(height: 64, fontSize: 26, label: strings.gotIt, onPressed: onDismiss),
                   ),
                 ],
               ),

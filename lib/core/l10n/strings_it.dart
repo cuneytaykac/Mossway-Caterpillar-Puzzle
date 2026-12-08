@@ -178,4 +178,43 @@ final class ItStrings extends AppStrings {
   String get consentInStoreVersion => 'Le impostazioni di consenso pubblicitario arrivano con la versione dello store';
   @override
   String get privacyPolicySoon => 'La pagina dell\'informativa sulla privacy è in preparazione';
+
+  @override
+  String get leavesUnit => 'foglie';
+  @override
+  String get loading => 'Preparo le foglie…';
+  @override
+  String get subtitle => 'Puzzle del bruco';
+  @override
+  String plusLeaves(int count) => '+$count foglie';
+  @override
+  String newSpecies(String name) => 'Nuova specie: $name';
+  @override
+  String currentLanguage(String name) => 'Ora: $name';
+  @override
+  String get close => 'Chiudi';
+  @override
+  String get removeAdsTagline => 'Nessuna interruzione tra i livelli: solo tu e il campo.';
+  @override
+  List<String> get adBenefits => ['Niente pubblicità tra i livelli', 'Pagamento unico, nessun abbonamento', 'Ripristinabile con lo stesso account dello store'];
+  @override
+  String buyFor(String price) => 'Acquista · $price';
+  @override
+  String get storeNote => 'Il pagamento viene addebitato sul tuo account App Store o Google Play.';
+  @override
+  String get wingspan => 'Apertura alare';
+  @override
+  String get habitat => 'Dove vive';
+  @override
+  String get funFact => 'Curiosità';
+  @override
+  String get collection => 'Collezione';
+  @override
+  String earnedAt(int levelId) => 'Ottenuta al livello $levelId';
+  @override
+  String get newBadge => 'Nuova';
+  @override
+  String get nextSlot => 'Prossima';
+  @override
+  String get butterflyLevel => 'Alla fine di questo livello ti aspetta una farfalla';
 }

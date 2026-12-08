@@ -6,6 +6,10 @@ abstract final class AppRoutes {
 
   static const garden = '/garden';
 
+  static const removeAds = '/remove-ads';
+
+  static const splash = '/splash';
+
   static String level(int id) => '/level/$id';
 
   static String complete(int id) => '/level/$id/complete';
