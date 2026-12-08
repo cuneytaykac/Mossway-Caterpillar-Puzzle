@@ -1,0 +1,181 @@
+import '../../features/game/domain/reject_reason.dart';
+import '../../features/level/domain/difficulty_tier.dart';
+import '../../features/level/domain/level.dart';
+import 'app_strings.dart';
+
+/// Português (Brasil)
+final class PtStrings extends AppStrings {
+  const PtStrings();
+
+  @override
+  String get languageName => 'Português (Brasil)';
+
+  @override
+  String get homeTagline => 'Descanse a mente. Cada folha, uma só vez.';
+  @override
+  String get play => 'Jogar';
+  @override
+  String get playAgain => 'Jogar de novo';
+  @override
+  String level(int id) => 'Fase $id';
+  @override
+  String difficulty(DifficultyTier tier) => switch (tier) {
+        DifficultyTier.easy => 'Fácil',
+        DifficultyTier.medium => 'Médio',
+        DifficultyTier.hard => 'Difícil',
+      };
+  @override
+  String get butterflyGarden => 'Jardim de borboletas';
+  @override
+  String get removeAdsShort => 'Sem\nanúncios';
+  @override
+  String get removeAds => 'Remover anúncios';
+  @override
+  String ruleName(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'cercas',
+        LevelRule.oneWay => 'folhas de mão única',
+        LevelRule.numbers => '',
+      };
+  @override
+  String newRuleAt(int levelId, LevelRule rule) => 'Nova regra na fase $levelId: ${ruleName(rule)}';
+  @override
+  String newRuleNow(LevelRule rule) => 'Nova regra nesta fase: ${ruleName(rule)}';
+  @override
+  String get heroImage => 'Uma lagarta sorridente sobre uma folha grande, uma amora à frente e uma borboleta acima';
+  @override
+  String leavesEatenLabel(int count) => 'Folhas comidas: $count';
+  @override
+  String get loadFailed => 'Não foi possível carregar as fases';
+  @override
+  String levelNotFound(int id) => 'Fase $id não encontrada';
+  @override
+  String get home => 'Início';
+  @override
+  String get backToHome => 'Voltar ao início';
+  @override
+  String get settings => 'Configurações';
+
+  @override
+  String ruleDescription(Set<LevelRule> rules) => [
+        'Coma as amoras em ordem e passe uma vez por cada folha.',
+        if (rules.contains(LevelRule.walls)) 'As cercas bloqueiam a passagem.',
+        if (rules.contains(LevelRule.oneWay)) 'Saia da folha com seta na direção da seta.',
+      ].join(' ');
+  @override
+  String get moveUndone => 'Jogada desfeita, nenhuma vida perdida.';
+  @override
+  String rejectMessage(RejectReason reason, {int? nextNumber}) => switch (reason) {
+        RejectReason.outsideBoard => 'Não dá para sair do campo',
+        RejectReason.notAdjacent => 'A lagarta só passa para a folha ao lado',
+        RejectReason.alreadyEaten => 'Esta folha já foi comida',
+        RejectReason.blockedByFence => 'A cerca bloqueia a passagem!',
+        RejectReason.wrongDirection => 'Saia desta folha na direção da seta',
+        RejectReason.wrongBerry =>
+          nextNumber == null ? 'As amoras são comidas em ordem' : 'Primeiro a amora $nextNumber!',
+        RejectReason.finishTooEarly => 'A última amora fica para o final',
+      };
+  @override
+  String get hintNotice => 'Dica: as próximas 3 folhas estão brilhando';
+  @override
+  String leavesEaten(int eaten, int total) => 'Folhas comidas $eaten/$total';
+  @override
+  String levelsToButterfly(int count) =>
+      count == 1 ? 'Borboleta em 1 fase' : 'Borboleta em $count fases';
+  @override
+  String get undo => 'Desfazer';
+  @override
+  String get restart => 'Recomeçar';
+  @override
+  String get hint => 'Dica';
+  @override
+  String get undoHint => 'Desfazer o último passo';
+  @override
+  String get restartHint => 'Recomeçar a fase';
+  @override
+  String get hintHint => 'Mostrar as próximas três folhas';
+
+  @override
+  String levelComplete(int id) => 'Fase $id concluída';
+  @override
+  String get fieldCleared => 'Campo limpo';
+  @override
+  String get plusButterfly => '+1 borboleta';
+  @override
+  String garden(int count, int slots) => 'Jardim $count/$slots';
+  @override
+  String get continueLabel => 'Continuar';
+  @override
+  String get allLevelsDone => 'Todas as fases concluídas';
+  @override
+  String get goToGarden => 'Ir ao jardim';
+  @override
+  String get cocoonImage => 'O campo foi todo comido; uma borboleta sai voando do casulo no canto';
+
+  @override
+  String get sound => 'Som';
+  @override
+  String get vibration => 'Vibração';
+  @override
+  String get language => 'Idioma';
+  @override
+  String get phoneLanguage => 'Idioma do celular';
+  @override
+  String get restorePurchases => 'Restaurar compras';
+  @override
+  String get privacySettings => 'Configurações de privacidade';
+  @override
+  String get privacyPolicy => 'Política de privacidade';
+  @override
+  String version(String v) => 'Versão $v';
+  @override
+  String get pricePlaceholder => '[PREÇO]';
+
+  @override
+  String get tutorialLabel => 'Tutorial';
+  @override
+  String get tutorialDrag => 'Arraste o dedo e deixe a lagarta comer!';
+  @override
+  String get tutorialRulesTitle => 'Duas regras';
+  @override
+  String get tutorialRule1 => '1. Coma as amoras na ordem: 1, 2, 3.';
+  @override
+  String get tutorialRule2 => '2. Passe uma única vez por cada folha; com o campo limpo, você entra no casulo.';
+  @override
+  String tutorialProgress(int count) => 'Tutorial · $count fases';
+  @override
+  String get newRuleLabel => 'Nova regra';
+  @override
+  String ruleTitle(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'Cercas',
+        LevelRule.oneWay || LevelRule.numbers => 'Folhas de mão única',
+      };
+  @override
+  String ruleExplain(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'Não dá para atravessar uma cerca; contorne-a.',
+        LevelRule.oneWay || LevelRule.numbers => 'Se entrar numa folha com seta, você deve sair na direção que ela aponta.',
+      };
+  @override
+  String get gotIt => 'Entendi';
+
+  @override
+  String gardenNumber(int number) => 'Jardim $number';
+  @override
+  String butterfliesCount(int count, int slots) => '$count/$slots borboletas';
+  @override
+  String get gardenRule => 'A cada 3 fases chega uma borboleta.';
+  @override
+  String get keepPlaying => 'Continuar jogando';
+  @override
+  String butterflyName(int index) => const ['Céu', 'Rosa', 'Limão', 'Lavanda', 'Coral', 'Hortelã', 'Noite', 'Folha', 'Areia', 'Ameixa', 'Ferrugem', 'Neve'][index % 12];
+  @override
+  String butterflySemantic(String name) => 'Borboleta $name';
+  @override
+  String lockedSlot(int levelId) => 'Chega com a fase $levelId';
+
+  @override
+  String get purchasesInStoreVersion => 'A versão de teste não tem anúncios; as compras chegam na versão da loja';
+  @override
+  String get consentInStoreVersion => 'As permissões de anúncios chegam na versão da loja';
+  @override
+  String get privacyPolicySoon => 'A página da política de privacidade está sendo preparada';
+}

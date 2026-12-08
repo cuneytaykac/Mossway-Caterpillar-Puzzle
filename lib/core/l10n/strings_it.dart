@@ -1,0 +1,181 @@
+import '../../features/game/domain/reject_reason.dart';
+import '../../features/level/domain/difficulty_tier.dart';
+import '../../features/level/domain/level.dart';
+import 'app_strings.dart';
+
+/// Italiano
+final class ItStrings extends AppStrings {
+  const ItStrings();
+
+  @override
+  String get languageName => 'Italiano';
+
+  @override
+  String get homeTagline => 'Riposa la mente. Ogni foglia, una volta sola.';
+  @override
+  String get play => 'Gioca';
+  @override
+  String get playAgain => 'Gioca ancora';
+  @override
+  String level(int id) => 'Livello $id';
+  @override
+  String difficulty(DifficultyTier tier) => switch (tier) {
+        DifficultyTier.easy => 'Facile',
+        DifficultyTier.medium => 'Medio',
+        DifficultyTier.hard => 'Difficile',
+      };
+  @override
+  String get butterflyGarden => 'Giardino delle farfalle';
+  @override
+  String get removeAdsShort => 'Niente\npubblicità';
+  @override
+  String get removeAds => 'Rimuovi pubblicità';
+  @override
+  String ruleName(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'recinti',
+        LevelRule.oneWay => 'foglie a senso unico',
+        LevelRule.numbers => '',
+      };
+  @override
+  String newRuleAt(int levelId, LevelRule rule) => 'Nuova regola al livello $levelId: ${ruleName(rule)}';
+  @override
+  String newRuleNow(LevelRule rule) => 'Nuova regola in questo livello: ${ruleName(rule)}';
+  @override
+  String get heroImage => 'Un bruco sorridente su una grande foglia, una bacca davanti e una farfalla sopra';
+  @override
+  String leavesEatenLabel(int count) => 'Foglie mangiate: $count';
+  @override
+  String get loadFailed => 'Impossibile caricare i livelli';
+  @override
+  String levelNotFound(int id) => 'Livello $id non trovato';
+  @override
+  String get home => 'Home';
+  @override
+  String get backToHome => 'Torna alla home';
+  @override
+  String get settings => 'Impostazioni';
+
+  @override
+  String ruleDescription(Set<LevelRule> rules) => [
+        'Mangia le bacche in ordine e passa una volta su ogni foglia.',
+        if (rules.contains(LevelRule.walls)) 'I recinti bloccano il passaggio.',
+        if (rules.contains(LevelRule.oneWay)) 'Da una foglia con freccia si esce nella direzione della freccia.',
+      ].join(' ');
+  @override
+  String get moveUndone => 'Mossa annullata, nessuna vita persa.';
+  @override
+  String rejectMessage(RejectReason reason, {int? nextNumber}) => switch (reason) {
+        RejectReason.outsideBoard => 'Non si può uscire dal campo',
+        RejectReason.notAdjacent => 'Il bruco passa solo alla foglia accanto',
+        RejectReason.alreadyEaten => 'Questa foglia è già mangiata',
+        RejectReason.blockedByFence => 'Il recinto blocca il passaggio!',
+        RejectReason.wrongDirection => 'Esci da questa foglia nella direzione della freccia',
+        RejectReason.wrongBerry =>
+          nextNumber == null ? 'Le bacche si mangiano in ordine' : 'Prima la bacca $nextNumber!',
+        RejectReason.finishTooEarly => 'L\'ultima bacca va lasciata per ultima',
+      };
+  @override
+  String get hintNotice => 'Indizio: le prossime 3 foglie brillano';
+  @override
+  String leavesEaten(int eaten, int total) => 'Foglie mangiate $eaten/$total';
+  @override
+  String levelsToButterfly(int count) =>
+      count == 1 ? 'Farfalla tra 1 livello' : 'Farfalla tra $count livelli';
+  @override
+  String get undo => 'Annulla';
+  @override
+  String get restart => 'Ricomincia';
+  @override
+  String get hint => 'Indizio';
+  @override
+  String get undoHint => 'Annulla l\'ultimo passo';
+  @override
+  String get restartHint => 'Ricomincia il livello';
+  @override
+  String get hintHint => 'Mostra le prossime tre foglie';
+
+  @override
+  String levelComplete(int id) => 'Livello $id completato';
+  @override
+  String get fieldCleared => 'Campo ripulito';
+  @override
+  String get plusButterfly => '+1 farfalla';
+  @override
+  String garden(int count, int slots) => 'Giardino $count/$slots';
+  @override
+  String get continueLabel => 'Continua';
+  @override
+  String get allLevelsDone => 'Tutti i livelli completati';
+  @override
+  String get goToGarden => 'Vai al giardino';
+  @override
+  String get cocoonImage => 'Il campo è tutto mangiato; una farfalla esce in volo dal bozzolo nell\'angolo';
+
+  @override
+  String get sound => 'Suono';
+  @override
+  String get vibration => 'Vibrazione';
+  @override
+  String get language => 'Lingua';
+  @override
+  String get phoneLanguage => 'Lingua del telefono';
+  @override
+  String get restorePurchases => 'Ripristina acquisti';
+  @override
+  String get privacySettings => 'Impostazioni privacy';
+  @override
+  String get privacyPolicy => 'Informativa sulla privacy';
+  @override
+  String version(String v) => 'Versione $v';
+  @override
+  String get pricePlaceholder => '[PREZZO]';
+
+  @override
+  String get tutorialLabel => 'Tutorial';
+  @override
+  String get tutorialDrag => 'Trascina il dito, il bruco mangia!';
+  @override
+  String get tutorialRulesTitle => 'Due regole';
+  @override
+  String get tutorialRule1 => '1. Mangia le bacche in ordine: 1, 2, 3.';
+  @override
+  String get tutorialRule2 => '2. Passa una sola volta su ogni foglia; finito il campo, entri nel bozzolo.';
+  @override
+  String tutorialProgress(int count) => 'Tutorial · $count livelli';
+  @override
+  String get newRuleLabel => 'Nuova regola';
+  @override
+  String ruleTitle(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'Recinti',
+        LevelRule.oneWay || LevelRule.numbers => 'Foglie a senso unico',
+      };
+  @override
+  String ruleExplain(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'Non si attraversa un recinto; giraci intorno.',
+        LevelRule.oneWay || LevelRule.numbers => 'Se entri in una foglia con freccia, devi uscire nella direzione indicata.',
+      };
+  @override
+  String get gotIt => 'Capito';
+
+  @override
+  String gardenNumber(int number) => 'Giardino $number';
+  @override
+  String butterfliesCount(int count, int slots) => '$count/$slots farfalle';
+  @override
+  String get gardenRule => 'Ogni 3 livelli arriva una farfalla.';
+  @override
+  String get keepPlaying => 'Continua a giocare';
+  @override
+  String butterflyName(int index) => const ['Cielo', 'Rosa', 'Limone', 'Lavanda', 'Corallo', 'Menta', 'Notte', 'Foglia', 'Sabbia', 'Prugna', 'Ruggine', 'Neve'][index % 12];
+  @override
+  String butterflySemantic(String name) => 'Farfalla $name';
+  @override
+  String lockedSlot(int levelId) => 'Arriva con il livello $levelId';
+
+  @override
+  String get purchasesInStoreVersion => 'Nessuna pubblicità nella versione di prova; gli acquisti arrivano con la versione dello store';
+  @override
+  String get consentInStoreVersion => 'Le impostazioni di consenso pubblicitario arrivano con la versione dello store';
+  @override
+  String get privacyPolicySoon => 'La pagina dell\'informativa sulla privacy è in preparazione';
+}

@@ -1,0 +1,181 @@
+import '../../features/game/domain/reject_reason.dart';
+import '../../features/level/domain/difficulty_tier.dart';
+import '../../features/level/domain/level.dart';
+import 'app_strings.dart';
+
+/// Türkçe
+final class TrStrings extends AppStrings {
+  const TrStrings();
+
+  @override
+  String get languageName => 'Türkçe';
+
+  @override
+  String get homeTagline => 'Zihnini dinlendir. Her yaprağa bir kez.';
+  @override
+  String get play => 'Oyna';
+  @override
+  String get playAgain => 'Yeniden oyna';
+  @override
+  String level(int id) => 'Bölüm $id';
+  @override
+  String difficulty(DifficultyTier tier) => switch (tier) {
+        DifficultyTier.easy => 'Kolay',
+        DifficultyTier.medium => 'Orta',
+        DifficultyTier.hard => 'Zor',
+      };
+  @override
+  String get butterflyGarden => 'Kelebek bahçesi';
+  @override
+  String get removeAdsShort => 'Reklam\nyok';
+  @override
+  String get removeAds => 'Reklamları Kaldır';
+  @override
+  String ruleName(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'çitler',
+        LevelRule.oneWay => 'tek yönlü yapraklar',
+        LevelRule.numbers => '',
+      };
+  @override
+  String newRuleAt(int levelId, LevelRule rule) => 'Yeni kural $levelId. bölümde: ${ruleName(rule)}';
+  @override
+  String newRuleNow(LevelRule rule) => 'Yeni kural bu bölümde: ${ruleName(rule)}';
+  @override
+  String get heroImage => 'Büyük bir yaprağın üstünde gülümseyen tırtıl, önünde böğürtlen, yukarıda kelebek';
+  @override
+  String leavesEatenLabel(int count) => 'Yenen yaprak: $count';
+  @override
+  String get loadFailed => 'Bölümler yüklenemedi';
+  @override
+  String levelNotFound(int id) => 'Bölüm $id bulunamadı';
+  @override
+  String get home => 'Ana ekran';
+  @override
+  String get backToHome => 'Ana ekrana dön';
+  @override
+  String get settings => 'Ayarlar';
+
+  @override
+  String ruleDescription(Set<LevelRule> rules) => [
+        'Böğürtlenleri sırayla ye, her yaprağa bir kez uğra.',
+        if (rules.contains(LevelRule.walls)) 'Çit geçit vermez.',
+        if (rules.contains(LevelRule.oneWay)) 'Oklu yapraktan okun yönüne çıkılır.',
+      ].join(' ');
+  @override
+  String get moveUndone => 'Hamle geri alındı, can kaybı yok.';
+  @override
+  String rejectMessage(RejectReason reason, {int? nextNumber}) => switch (reason) {
+        RejectReason.outsideBoard => 'Tarlanın dışına çıkılmaz',
+        RejectReason.notAdjacent => 'Tırtıl yalnızca yandaki yaprağa geçer',
+        RejectReason.alreadyEaten => 'Bu yaprak yenmiş',
+        RejectReason.blockedByFence => 'Çit geçit vermez!',
+        RejectReason.wrongDirection => 'Bu yapraktan okun yönüne çıkılır',
+        RejectReason.wrongBerry =>
+          nextNumber == null ? 'Böğürtlenler sırayla yenir' : 'Önce $nextNumber numaralı böğürtlen!',
+        RejectReason.finishTooEarly => 'Son böğürtlen en sona kalır',
+      };
+  @override
+  String get hintNotice => 'İpucu: sıradaki 3 yaprak parlıyor';
+  @override
+  String leavesEaten(int eaten, int total) => 'Yenen yaprak $eaten/$total';
+  @override
+  String levelsToButterfly(int count) =>
+      count == 1 ? 'Kelebeğe 1 bölüm' : 'Kelebeğe $count bölüm';
+  @override
+  String get undo => 'Geri al';
+  @override
+  String get restart => 'Baştan';
+  @override
+  String get hint => 'İpucu';
+  @override
+  String get undoHint => 'Son adımı geri al';
+  @override
+  String get restartHint => 'Bölümü baştan başlat';
+  @override
+  String get hintHint => 'Sıradaki üç yaprağı göster';
+
+  @override
+  String levelComplete(int id) => 'Bölüm $id tamam';
+  @override
+  String get fieldCleared => 'Tarla tamam';
+  @override
+  String get plusButterfly => '+1 kelebek';
+  @override
+  String garden(int count, int slots) => 'Bahçe $count/$slots';
+  @override
+  String get continueLabel => 'Devam';
+  @override
+  String get allLevelsDone => 'Bütün bölümler bitti';
+  @override
+  String get goToGarden => 'Bahçeye git';
+  @override
+  String get cocoonImage => 'Tarla tamamen yenmiş, köşedeki kozadan çıkan kelebek uçuyor';
+
+  @override
+  String get sound => 'Ses';
+  @override
+  String get vibration => 'Titreşim';
+  @override
+  String get language => 'Dil';
+  @override
+  String get phoneLanguage => 'Telefonun dili';
+  @override
+  String get restorePurchases => 'Satın alımları geri yükle';
+  @override
+  String get privacySettings => 'Gizlilik ayarları';
+  @override
+  String get privacyPolicy => 'Gizlilik politikası';
+  @override
+  String version(String v) => 'Sürüm $v';
+  @override
+  String get pricePlaceholder => '[FİYAT]';
+
+  @override
+  String get tutorialLabel => 'Öğretici';
+  @override
+  String get tutorialDrag => 'Parmağını sürükle, tırtıl yesin!';
+  @override
+  String get tutorialRulesTitle => 'İki kural var';
+  @override
+  String get tutorialRule1 => '1. Böğürtlenleri 1, 2, 3 sırasıyla ye.';
+  @override
+  String get tutorialRule2 => '2. Her yaprağa tam bir kez uğra; tarla bitince kozaya girersin.';
+  @override
+  String tutorialProgress(int count) => 'Öğretici · $count bölüm';
+  @override
+  String get newRuleLabel => 'Yeni kural';
+  @override
+  String ruleTitle(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'Çitler',
+        LevelRule.oneWay || LevelRule.numbers => 'Tek yönlü yapraklar',
+      };
+  @override
+  String ruleExplain(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'Çitin olduğu kenardan geçilmez; etrafından dolaş.',
+        LevelRule.oneWay || LevelRule.numbers => 'Oklu yaprağa girersen, okun gösterdiği yönden çıkmalısın.',
+      };
+  @override
+  String get gotIt => 'Anladım';
+
+  @override
+  String gardenNumber(int number) => '$number. bahçe';
+  @override
+  String butterfliesCount(int count, int slots) => '$count/$slots kelebek';
+  @override
+  String get gardenRule => 'Her 3 bölümde bir kelebek gelir.';
+  @override
+  String get keepPlaying => 'Oynamaya devam';
+  @override
+  String butterflyName(int index) => const ['Gök', 'Gül', 'Limon', 'Lavanta', 'Mercan', 'Nane', 'Gece', 'Yaprak', 'Kum', 'Erik', 'Pas', 'Kar'][index % 12];
+  @override
+  String butterflySemantic(String name) => '$name kelebeği';
+  @override
+  String lockedSlot(int levelId) => 'Bölüm $levelId ile gelir';
+
+  @override
+  String get purchasesInStoreVersion => 'Test sürümünde reklam yok; satın alma mağaza sürümünde gelecek';
+  @override
+  String get consentInStoreVersion => 'Reklam izinleri mağaza sürümünde gelecek';
+  @override
+  String get privacyPolicySoon => 'Gizlilik politikası sayfası hazırlanıyor';
+}

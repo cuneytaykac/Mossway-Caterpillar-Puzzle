@@ -1,0 +1,181 @@
+import '../../features/game/domain/reject_reason.dart';
+import '../../features/level/domain/difficulty_tier.dart';
+import '../../features/level/domain/level.dart';
+import 'app_strings.dart';
+
+/// English
+final class EnStrings extends AppStrings {
+  const EnStrings();
+
+  @override
+  String get languageName => 'English';
+
+  @override
+  String get homeTagline => 'Rest your mind. Every leaf, just once.';
+  @override
+  String get play => 'Play';
+  @override
+  String get playAgain => 'Play again';
+  @override
+  String level(int id) => 'Level $id';
+  @override
+  String difficulty(DifficultyTier tier) => switch (tier) {
+        DifficultyTier.easy => 'Easy',
+        DifficultyTier.medium => 'Medium',
+        DifficultyTier.hard => 'Hard',
+      };
+  @override
+  String get butterflyGarden => 'Butterfly garden';
+  @override
+  String get removeAdsShort => 'No\nads';
+  @override
+  String get removeAds => 'Remove ads';
+  @override
+  String ruleName(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'fences',
+        LevelRule.oneWay => 'one-way leaves',
+        LevelRule.numbers => '',
+      };
+  @override
+  String newRuleAt(int levelId, LevelRule rule) => 'New rule at level $levelId: ${ruleName(rule)}';
+  @override
+  String newRuleNow(LevelRule rule) => 'New rule in this level: ${ruleName(rule)}';
+  @override
+  String get heroImage => 'A smiling caterpillar on a large leaf, a berry in front, a butterfly above';
+  @override
+  String leavesEatenLabel(int count) => 'Leaves eaten: $count';
+  @override
+  String get loadFailed => 'Levels could not be loaded';
+  @override
+  String levelNotFound(int id) => 'Level $id not found';
+  @override
+  String get home => 'Home';
+  @override
+  String get backToHome => 'Back to home';
+  @override
+  String get settings => 'Settings';
+
+  @override
+  String ruleDescription(Set<LevelRule> rules) => [
+        'Eat the berries in order and visit every leaf once.',
+        if (rules.contains(LevelRule.walls)) 'Fences block the way.',
+        if (rules.contains(LevelRule.oneWay)) 'Leave arrow leaves in the arrow\'s direction.',
+      ].join(' ');
+  @override
+  String get moveUndone => 'Move undone, no lives lost.';
+  @override
+  String rejectMessage(RejectReason reason, {int? nextNumber}) => switch (reason) {
+        RejectReason.outsideBoard => 'You can\'t leave the field',
+        RejectReason.notAdjacent => 'The caterpillar only moves to a neighboring leaf',
+        RejectReason.alreadyEaten => 'This leaf is already eaten',
+        RejectReason.blockedByFence => 'The fence blocks the way!',
+        RejectReason.wrongDirection => 'Leave this leaf in the arrow\'s direction',
+        RejectReason.wrongBerry =>
+          nextNumber == null ? 'Berries are eaten in order' : 'Berry $nextNumber comes first!',
+        RejectReason.finishTooEarly => 'The last berry comes last',
+      };
+  @override
+  String get hintNotice => 'Hint: the next 3 leaves are glowing';
+  @override
+  String leavesEaten(int eaten, int total) => 'Leaves eaten $eaten/$total';
+  @override
+  String levelsToButterfly(int count) =>
+      count == 1 ? '1 level to a butterfly' : '$count levels to a butterfly';
+  @override
+  String get undo => 'Undo';
+  @override
+  String get restart => 'Restart';
+  @override
+  String get hint => 'Hint';
+  @override
+  String get undoHint => 'Undo the last step';
+  @override
+  String get restartHint => 'Restart the level';
+  @override
+  String get hintHint => 'Show the next three leaves';
+
+  @override
+  String levelComplete(int id) => 'Level $id done';
+  @override
+  String get fieldCleared => 'Field cleared';
+  @override
+  String get plusButterfly => '+1 butterfly';
+  @override
+  String garden(int count, int slots) => 'Garden $count/$slots';
+  @override
+  String get continueLabel => 'Continue';
+  @override
+  String get allLevelsDone => 'All levels done';
+  @override
+  String get goToGarden => 'Go to garden';
+  @override
+  String get cocoonImage => 'The field is fully eaten; a butterfly flies out of the cocoon in the corner';
+
+  @override
+  String get sound => 'Sound';
+  @override
+  String get vibration => 'Vibration';
+  @override
+  String get language => 'Language';
+  @override
+  String get phoneLanguage => 'Phone language';
+  @override
+  String get restorePurchases => 'Restore purchases';
+  @override
+  String get privacySettings => 'Privacy settings';
+  @override
+  String get privacyPolicy => 'Privacy policy';
+  @override
+  String version(String v) => 'Version $v';
+  @override
+  String get pricePlaceholder => '[PRICE]';
+
+  @override
+  String get tutorialLabel => 'Tutorial';
+  @override
+  String get tutorialDrag => 'Drag your finger and let the caterpillar eat!';
+  @override
+  String get tutorialRulesTitle => 'Two rules';
+  @override
+  String get tutorialRule1 => '1. Eat the berries in order: 1, 2, 3.';
+  @override
+  String get tutorialRule2 => '2. Visit every leaf exactly once; when the field is done, you enter the cocoon.';
+  @override
+  String tutorialProgress(int count) => 'Tutorial · $count levels';
+  @override
+  String get newRuleLabel => 'New rule';
+  @override
+  String ruleTitle(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'Fences',
+        LevelRule.oneWay || LevelRule.numbers => 'One-way leaves',
+      };
+  @override
+  String ruleExplain(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'You can\'t cross an edge with a fence; go around it.',
+        LevelRule.oneWay || LevelRule.numbers => 'If you enter an arrow leaf, you must leave in the direction it points.',
+      };
+  @override
+  String get gotIt => 'Got it';
+
+  @override
+  String gardenNumber(int number) => 'Garden $number';
+  @override
+  String butterfliesCount(int count, int slots) => '$count/$slots butterflies';
+  @override
+  String get gardenRule => 'A butterfly arrives every 3 levels.';
+  @override
+  String get keepPlaying => 'Keep playing';
+  @override
+  String butterflyName(int index) => const ['Sky', 'Rose', 'Lemon', 'Lavender', 'Coral', 'Mint', 'Night', 'Leaf', 'Sand', 'Plum', 'Rust', 'Snow'][index % 12];
+  @override
+  String butterflySemantic(String name) => '$name butterfly';
+  @override
+  String lockedSlot(int levelId) => 'Arrives with level $levelId';
+
+  @override
+  String get purchasesInStoreVersion => 'No ads in the test version; purchases arrive in the store version';
+  @override
+  String get consentInStoreVersion => 'Ad consent settings arrive in the store version';
+  @override
+  String get privacyPolicySoon => 'The privacy policy page is being prepared';
+}

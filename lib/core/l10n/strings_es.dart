@@ -1,0 +1,181 @@
+import '../../features/game/domain/reject_reason.dart';
+import '../../features/level/domain/difficulty_tier.dart';
+import '../../features/level/domain/level.dart';
+import 'app_strings.dart';
+
+/// Español
+final class EsStrings extends AppStrings {
+  const EsStrings();
+
+  @override
+  String get languageName => 'Español';
+
+  @override
+  String get homeTagline => 'Relaja la mente. Cada hoja, una sola vez.';
+  @override
+  String get play => 'Jugar';
+  @override
+  String get playAgain => 'Jugar de nuevo';
+  @override
+  String level(int id) => 'Nivel $id';
+  @override
+  String difficulty(DifficultyTier tier) => switch (tier) {
+        DifficultyTier.easy => 'Fácil',
+        DifficultyTier.medium => 'Medio',
+        DifficultyTier.hard => 'Difícil',
+      };
+  @override
+  String get butterflyGarden => 'Jardín de mariposas';
+  @override
+  String get removeAdsShort => 'Sin\nanuncios';
+  @override
+  String get removeAds => 'Quitar anuncios';
+  @override
+  String ruleName(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'vallas',
+        LevelRule.oneWay => 'hojas de un solo sentido',
+        LevelRule.numbers => '',
+      };
+  @override
+  String newRuleAt(int levelId, LevelRule rule) => 'Nueva regla en el nivel $levelId: ${ruleName(rule)}';
+  @override
+  String newRuleNow(LevelRule rule) => 'Nueva regla en este nivel: ${ruleName(rule)}';
+  @override
+  String get heroImage => 'Una oruga sonriente sobre una hoja grande, una baya delante y una mariposa arriba';
+  @override
+  String leavesEatenLabel(int count) => 'Hojas comidas: $count';
+  @override
+  String get loadFailed => 'No se pudieron cargar los niveles';
+  @override
+  String levelNotFound(int id) => 'Nivel $id no encontrado';
+  @override
+  String get home => 'Inicio';
+  @override
+  String get backToHome => 'Volver al inicio';
+  @override
+  String get settings => 'Ajustes';
+
+  @override
+  String ruleDescription(Set<LevelRule> rules) => [
+        'Come las bayas en orden y pasa una vez por cada hoja.',
+        if (rules.contains(LevelRule.walls)) 'Las vallas cortan el paso.',
+        if (rules.contains(LevelRule.oneWay)) 'De una hoja con flecha se sale en la dirección de la flecha.',
+      ].join(' ');
+  @override
+  String get moveUndone => 'Movimiento deshecho, sin perder vidas.';
+  @override
+  String rejectMessage(RejectReason reason, {int? nextNumber}) => switch (reason) {
+        RejectReason.outsideBoard => 'No se puede salir del campo',
+        RejectReason.notAdjacent => 'La oruga solo pasa a la hoja de al lado',
+        RejectReason.alreadyEaten => 'Esta hoja ya está comida',
+        RejectReason.blockedByFence => '¡La valla corta el paso!',
+        RejectReason.wrongDirection => 'Sal de esta hoja en la dirección de la flecha',
+        RejectReason.wrongBerry =>
+          nextNumber == null ? 'Las bayas se comen en orden' : '¡Primero la baya $nextNumber!',
+        RejectReason.finishTooEarly => 'La última baya va al final',
+      };
+  @override
+  String get hintNotice => 'Pista: las 3 hojas siguientes brillan';
+  @override
+  String leavesEaten(int eaten, int total) => 'Hojas comidas $eaten/$total';
+  @override
+  String levelsToButterfly(int count) =>
+      count == 1 ? 'Mariposa en 1 nivel' : 'Mariposa en $count niveles';
+  @override
+  String get undo => 'Deshacer';
+  @override
+  String get restart => 'Reiniciar';
+  @override
+  String get hint => 'Pista';
+  @override
+  String get undoHint => 'Deshacer el último paso';
+  @override
+  String get restartHint => 'Reiniciar el nivel';
+  @override
+  String get hintHint => 'Mostrar las tres hojas siguientes';
+
+  @override
+  String levelComplete(int id) => 'Nivel $id completado';
+  @override
+  String get fieldCleared => 'Campo limpio';
+  @override
+  String get plusButterfly => '+1 mariposa';
+  @override
+  String garden(int count, int slots) => 'Jardín $count/$slots';
+  @override
+  String get continueLabel => 'Continuar';
+  @override
+  String get allLevelsDone => 'Todos los niveles completados';
+  @override
+  String get goToGarden => 'Ir al jardín';
+  @override
+  String get cocoonImage => 'El campo está comido; una mariposa sale volando del capullo de la esquina';
+
+  @override
+  String get sound => 'Sonido';
+  @override
+  String get vibration => 'Vibración';
+  @override
+  String get language => 'Idioma';
+  @override
+  String get phoneLanguage => 'Idioma del teléfono';
+  @override
+  String get restorePurchases => 'Restaurar compras';
+  @override
+  String get privacySettings => 'Ajustes de privacidad';
+  @override
+  String get privacyPolicy => 'Política de privacidad';
+  @override
+  String version(String v) => 'Versión $v';
+  @override
+  String get pricePlaceholder => '[PRECIO]';
+
+  @override
+  String get tutorialLabel => 'Tutorial';
+  @override
+  String get tutorialDrag => '¡Desliza el dedo y la oruga come!';
+  @override
+  String get tutorialRulesTitle => 'Dos reglas';
+  @override
+  String get tutorialRule1 => '1. Come las bayas en orden: 1, 2, 3.';
+  @override
+  String get tutorialRule2 => '2. Pasa una sola vez por cada hoja; al terminar el campo, entras en el capullo.';
+  @override
+  String tutorialProgress(int count) => 'Tutorial · $count niveles';
+  @override
+  String get newRuleLabel => 'Nueva regla';
+  @override
+  String ruleTitle(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'Vallas',
+        LevelRule.oneWay || LevelRule.numbers => 'Hojas de un solo sentido',
+      };
+  @override
+  String ruleExplain(LevelRule rule) => switch (rule) {
+        LevelRule.walls => 'No se puede cruzar una valla; rodéala.',
+        LevelRule.oneWay || LevelRule.numbers => 'Si entras en una hoja con flecha, debes salir hacia donde apunta.',
+      };
+  @override
+  String get gotIt => 'Entendido';
+
+  @override
+  String gardenNumber(int number) => 'Jardín $number';
+  @override
+  String butterfliesCount(int count, int slots) => '$count/$slots mariposas';
+  @override
+  String get gardenRule => 'Cada 3 niveles llega una mariposa.';
+  @override
+  String get keepPlaying => 'Seguir jugando';
+  @override
+  String butterflyName(int index) => const ['Cielo', 'Rosa', 'Limón', 'Lavanda', 'Coral', 'Menta', 'Noche', 'Hoja', 'Arena', 'Ciruela', 'Óxido', 'Nieve'][index % 12];
+  @override
+  String butterflySemantic(String name) => 'Mariposa $name';
+  @override
+  String lockedSlot(int levelId) => 'Llega con el nivel $levelId';
+
+  @override
+  String get purchasesInStoreVersion => 'La versión de prueba no tiene anuncios; las compras llegan con la versión de tienda';
+  @override
+  String get consentInStoreVersion => 'Los ajustes de consentimiento de anuncios llegan con la versión de tienda';
+  @override
+  String get privacyPolicySoon => 'La página de política de privacidad está en preparación';
+}
