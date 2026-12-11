@@ -226,4 +226,16 @@ final class DeStrings extends AppStrings {
   String get nextSlot => 'Als Nächstes';
   @override
   String get butterflyLevel => 'Am Ende dieses Levels wartet ein Schmetterling';
+  @override
+  String regionName(int index) => const ['Die Wiese', 'Brombeerweg', 'Zaungarten', 'Falterwiese', 'Hohlstammhain', 'Moossteine', 'Schattenpfad', 'Bienenwiese', 'Tauhang', 'Flüsterwald', 'Zapfenhügel', 'Mondscheingarten', 'Efeuweg', 'Trockenbach', 'Gänseblümchenfeld', 'Pilzring', 'Windiger Grat', 'Bernsteinhain', 'Letzte Blüte', 'Falterreich'][(index - 1) % 20];
+  @override
+  String regionTag(int index) => 'REGION $index';
+  @override
+  String regionUnlocked(int index) => 'REGION $index FREI';
+  @override
+  String regionLockedHint(int levelId) => 'Öffnet sich nach Level $levelId';
+  @override
+  String get regionEnter => 'Los';
+  @override
+  String get regionLocked => 'Gesperrte Region';
 }

@@ -33,7 +33,7 @@ final class PathEngine {
     // Tünele komşudan girildi: tırtıl kendiliğinden öbür uçtan çıkar. Tünelin
     // iki ucu hep birlikte yendiğinden öbür uç burada her zaman boştur.
     final exit = level.tunnelPartnerOf(target);
-    final next = List<Cell>.unmodifiable([...path, target, if (exit != null) exit]);
+    final next = List<Cell>.unmodifiable([...path, target, ?exit]);
     return MoveAccepted(
       path: next,
       ateBerry: level.numberAt(target) != null,
@@ -47,7 +47,9 @@ final class PathEngine {
   List<Cell> undo(Level level, List<Cell> path) {
     if (path.length <= 1) return path;
     var back = path.sublist(0, path.length - 1);
-    if (level.isPendingTunnelEntry(back)) back = back.sublist(0, back.length - 1);
+    if (level.isPendingTunnelEntry(back)) {
+      back = back.sublist(0, back.length - 1);
+    }
     return List.unmodifiable(back);
   }
 }

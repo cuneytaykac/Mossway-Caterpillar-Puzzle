@@ -226,4 +226,16 @@ final class EsStrings extends AppStrings {
   String get nextSlot => 'Siguiente';
   @override
   String get butterflyLevel => 'Al final de este nivel te espera una mariposa';
+  @override
+  String regionName(int index) => const ['La Pradera', 'Senda de Zarzas', 'Jardín Vallado', 'Llano de Mariposas', 'Bosque de Troncos', 'Piedras Musgosas', 'Senda Umbría', 'Prado de Abejas', 'Ladera de Rocío', 'Bosque Susurrante', 'Colina de Piñas', 'Jardín de Luna', 'Senda de Hiedra', 'Arroyo Seco', 'Campo de Margaritas', 'Círculo de Hongos', 'Cresta del Viento', 'Bosque de Ámbar', 'Última Flor', 'Reino de Mariposas'][(index - 1) % 20];
+  @override
+  String regionTag(int index) => 'REGIÓN $index';
+  @override
+  String regionUnlocked(int index) => 'REGIÓN $index ABIERTA';
+  @override
+  String regionLockedHint(int levelId) => 'Se abre al terminar el nivel $levelId';
+  @override
+  String get regionEnter => 'Empezar';
+  @override
+  String get regionLocked => 'Región bloqueada';
 }

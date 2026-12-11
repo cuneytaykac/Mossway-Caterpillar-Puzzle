@@ -226,4 +226,16 @@ final class EnStrings extends AppStrings {
   String get nextSlot => 'Next';
   @override
   String get butterflyLevel => 'A butterfly waits at the end of this level';
+  @override
+  String regionName(int index) => const ['The Meadow', 'Bramble Lane', 'Fenced Garden', 'Butterfly Flats', 'Hollow Log Grove', 'Mossy Stones', 'Shaded Path', 'Bee Meadow', 'Dewy Slope', 'Whisper Wood', 'Pinecone Hill', 'Moonlit Garden', 'Ivy Way', 'Dry Creek', 'Daisy Field', 'Mushroom Ring', 'Windy Ridge', 'Amber Grove', 'The Last Bloom', 'Butterfly Realm'][(index - 1) % 20];
+  @override
+  String regionTag(int index) => 'REGION $index';
+  @override
+  String regionUnlocked(int index) => 'REGION $index UNLOCKED';
+  @override
+  String regionLockedHint(int levelId) => 'Opens when level $levelId is done';
+  @override
+  String get regionEnter => 'Start';
+  @override
+  String get regionLocked => 'Locked region';
 }

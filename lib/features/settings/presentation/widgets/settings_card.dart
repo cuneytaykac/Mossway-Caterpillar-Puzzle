@@ -18,7 +18,11 @@ class SettingsCard extends StatelessWidget {
         borderRadius: AppShapes.paperCard,
         boxShadow: [
           BoxShadow(color: AppColors.paperEdge, offset: Offset(0, 4)),
-          BoxShadow(color: Color(0x2E1E1E14), offset: Offset(0, 10), blurRadius: 20),
+          BoxShadow(
+            color: Color(0x2E1E1E14),
+            offset: Offset(0, 10),
+            blurRadius: 20,
+          ),
         ],
       ),
       child: ClipRRect(
@@ -38,7 +42,12 @@ class SettingsCard extends StatelessWidget {
 
 /// Bir ayar satırı: solda başlık, sağda anahtar, değer ya da ok.
 class SettingsRow extends StatelessWidget {
-  const SettingsRow({super.key, required this.title, this.trailing, this.onTap});
+  const SettingsRow({
+    super.key,
+    required this.title,
+    this.trailing,
+    this.onTap,
+  });
 
   final String title;
   final Widget? trailing;
@@ -59,10 +68,14 @@ class SettingsRow extends StatelessWidget {
                 Expanded(
                   child: Text(
                     title,
-                    style: GoogleFonts.nunito(fontSize: 17, fontWeight: FontWeight.w800, color: AppColors.ink),
+                    style: GoogleFonts.nunito(
+                      fontSize: 17,
+                      fontWeight: FontWeight.w800,
+                      color: AppColors.ink,
+                    ),
                   ),
                 ),
-                if (trailing != null) trailing!,
+                ?trailing,
               ],
             ),
           ),
@@ -86,7 +99,14 @@ class SettingsValue extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         if (text != null)
-          Text(text!, style: GoogleFonts.nunito(fontSize: 17, fontWeight: FontWeight.w800, color: _color)),
+          Text(
+            text!,
+            style: GoogleFonts.nunito(
+              fontSize: 17,
+              fontWeight: FontWeight.w800,
+              color: _color,
+            ),
+          ),
         const SizedBox(width: 6),
         const Icon(Icons.chevron_right_rounded, size: 22, color: _color),
       ],
@@ -108,7 +128,14 @@ class PriceBadge extends StatelessWidget {
         color: AppColors.honey500,
         borderRadius: BorderRadius.all(Radius.elliptical(40, 16)),
       ),
-      child: Text(text, style: GoogleFonts.nunito(fontSize: 15, fontWeight: FontWeight.w900, color: AppColors.ink)),
+      child: Text(
+        text,
+        style: GoogleFonts.nunito(
+          fontSize: 15,
+          fontWeight: FontWeight.w900,
+          color: AppColors.ink,
+        ),
+      ),
     );
   }
 }

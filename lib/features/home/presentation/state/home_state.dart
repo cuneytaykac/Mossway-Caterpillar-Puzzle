@@ -2,6 +2,7 @@ import 'package:freezed_annotation/freezed_annotation.dart';
 
 import '../../../level/domain/difficulty_tier.dart';
 import '../../../level/domain/level.dart';
+import '../../../region/domain/barrier_kind.dart';
 
 part 'home_state.freezed.dart';
 
@@ -35,8 +36,24 @@ abstract class HomeState with _$HomeState {
     required int butterflies,
     required int gardenSlots,
 
-    /// Oyuncunun henüz görmediği sıradaki kural ve geldiği bölüm.
-    LevelRule? nextRule,
-    int? nextRuleLevel,
+    /// Oynanacak bölümün bölgesi ve o bölgede bitirilen bölüm sayısı.
+    required int regionIndex,
+    required int regionDone,
+
+    /// Bir bölgedeki bölüm sayısı (ilerleme noktaları bu kadar).
+    required int regionSize,
+
+    /// Haritadaki ilk kilitli bölge; hepsi açıksa null.
+    int? lockedRegion,
+
+    /// Kilitli bölgenin ilk bölümü: bu bölümden sonrası haritada koyu.
+    int? lockedFromLevel,
+
+    /// Kilidi kapatan engel ve kilitli bölgenin yeni kuralı.
+    BarrierKind? lockedBarrier,
+    LevelRule? lockedRule,
+
+    /// Kilidi açacak bölüm.
+    int? lockedUnlockedBy,
   }) = _HomeState;
 }

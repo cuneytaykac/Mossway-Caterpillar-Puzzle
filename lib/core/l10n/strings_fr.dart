@@ -226,4 +226,16 @@ final class FrStrings extends AppStrings {
   String get nextSlot => 'Suivant';
   @override
   String get butterflyLevel => 'Un papillon t\'attend à la fin de ce niveau';
+  @override
+  String regionName(int index) => const ['La Prairie', 'Chemin des Mûres', 'Jardin Clôturé', 'Plaine des Papillons', 'Bosquet des Troncs', 'Pierres Moussues', 'Sentier Ombragé', 'Prairie des Abeilles', 'Pente de Rosée', 'Bois des Murmures', 'Colline des Pommes de Pin', 'Jardin de Lune', 'Chemin du Lierre', 'Ruisseau Sec', 'Champ de Marguerites', 'Cercle de Champignons', 'Crête Venteuse', 'Bosquet d\'Ambre', 'Dernière Floraison', 'Royaume des Papillons'][(index - 1) % 20];
+  @override
+  String regionTag(int index) => 'RÉGION $index';
+  @override
+  String regionUnlocked(int index) => 'RÉGION $index OUVERTE';
+  @override
+  String regionLockedHint(int levelId) => 'S\'ouvre après le niveau $levelId';
+  @override
+  String get regionEnter => 'C\'est parti';
+  @override
+  String get regionLocked => 'Région verrouillée';
 }

@@ -6,6 +6,7 @@ import '../../level/level_providers.dart';
 import '../../progress/domain/progress.dart';
 import '../../progress/presentation/leaf_total_provider.dart';
 import '../../progress/presentation/progress_view_model.dart';
+import '../../region/domain/region.dart';
 import 'state/home_state.dart';
 
 final homeViewModelProvider =
@@ -14,14 +15,6 @@ final homeViewModelProvider =
 /// Ana ekranın ViewModel'i: ilerleme ve bölüm paketini birleştirir.
 /// Alan tutmaz; ikisinden biri değişince state yeniden hesaplanır.
 class HomeViewModel extends Notifier<AsyncValue<HomeState>> {
-  /// Ana ekranda tanıtılan kurallar (sayılar zaten ilk bölümden beri var).
-  static const _teasedRules = {
-    LevelRule.walls,
-    LevelRule.tunnel,
-    LevelRule.slip,
-    LevelRule.curl,
-  };
-
   @override
   AsyncValue<HomeState> build() {
     final progress = ref.watch(progressViewModelProvider);
@@ -41,8 +34,9 @@ class HomeViewModel extends Notifier<AsyncValue<HomeState>> {
   HomeState _compose(Progress progress, List<Level> levels) {
     final allDone = progress.currentLevel > levels.length;
     final playLevel = allDone ? levels.length : progress.currentLevel;
-    final teaser = _nextNewRule(levels, playLevel);
     final garden = Garden.forButterflies(progress.butterflies);
+    final region = Regions.at(Regions.indexOf(playLevel), levels);
+    final locked = _firstLocked(region.index, progress.highestCompleted, levels);
     return HomeState(
       playLevel: playLevel,
       allDone: allDone,
@@ -53,20 +47,23 @@ class HomeViewModel extends Notifier<AsyncValue<HomeState>> {
       leavesEaten: ref.watch(leafTotalProvider),
       butterflies: garden.filled,
       gardenSlots: garden.slots.length,
-      nextRule: teaser?.rule,
-      nextRuleLevel: teaser?.levelId,
+      regionIndex: region.index,
+      regionDone: region.completedCount(progress.highestCompleted),
+      regionSize: Regions.levelsPerRegion,
+      lockedRegion: locked?.index,
+      lockedFromLevel: locked?.firstLevel,
+      lockedBarrier: locked?.barrier,
+      lockedRule: locked?.newRule,
+      lockedUnlockedBy: locked?.unlockedBy,
     );
   }
 
-  /// Oyuncunun henüz görmediği ilk kural ve geldiği bölüm.
-  ({LevelRule rule, int levelId})? _nextNewRule(List<Level> levels, int playLevel) {
-    final seen = <LevelRule>{};
-    for (final level in levels) {
-      final fresh = level.rules.difference(seen).where(_teasedRules.contains);
-      if (fresh.isNotEmpty && level.id >= playLevel) {
-        return (rule: fresh.first, levelId: level.id);
-      }
-      seen.addAll(level.rules);
+  /// Oynanan bölgeden sonraki ilk kilitli bölge; hepsi açıksa null.
+  /// Bölgeler sırayla açıldığı için ilk kapalı olan haritanın kapısıdır.
+  Region? _firstLocked(int fromIndex, int highestCompleted, List<Level> levels) {
+    for (var index = fromIndex; index <= Regions.count(levels.length); index++) {
+      final region = Regions.at(index, levels);
+      if (!region.isUnlocked(highestCompleted)) return region;
     }
     return null;
   }

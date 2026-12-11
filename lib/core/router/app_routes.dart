@@ -15,5 +15,8 @@ abstract final class AppRoutes {
 
   static String level(int id) => '/level/$id';
 
+  /// Yeni açılan bölgenin duyuru ekranı.
+  static String region(int index) => '/region/$index';
+
   static String complete(int id) => '/level/$id/complete';
 }

@@ -226,4 +226,16 @@ final class ItStrings extends AppStrings {
   String get nextSlot => 'Prossima';
   @override
   String get butterflyLevel => 'Alla fine di questo livello ti aspetta una farfalla';
+  @override
+  String regionName(int index) => const ['Il Prato', 'Via dei More', 'Giardino Cintato', 'Piana delle Farfalle', 'Bosco dei Tronchi', 'Pietre Muschiose', 'Sentiero Ombroso', 'Prato delle Api', 'Pendio di Rugiada', 'Bosco dei Sussurri', 'Collina delle Pigne', 'Giardino Lunare', 'Via dell\'Edera', 'Torrente Secco', 'Campo di Margherite', 'Cerchio di Funghi', 'Cresta Ventosa', 'Bosco d\'Ambra', 'Ultimo Fiore', 'Regno delle Farfalle'][(index - 1) % 20];
+  @override
+  String regionTag(int index) => 'REGIONE $index';
+  @override
+  String regionUnlocked(int index) => 'REGIONE $index APERTA';
+  @override
+  String regionLockedHint(int levelId) => 'Si apre dopo il livello $levelId';
+  @override
+  String get regionEnter => 'Inizia';
+  @override
+  String get regionLocked => 'Regione bloccata';
 }

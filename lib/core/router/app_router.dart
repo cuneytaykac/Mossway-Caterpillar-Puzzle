@@ -6,6 +6,7 @@ import '../../features/dev/presentation/dev_screen.dart';
 import '../../features/game/presentation/game_screen.dart';
 import '../../features/garden/presentation/garden_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
+import '../../features/region/presentation/region_unlock_screen.dart';
 import '../../features/settings/presentation/remove_ads_screen.dart';
 import '../../features/settings/presentation/settings_screen.dart';
 import '../../features/splash/presentation/splash_screen.dart';
@@ -38,6 +39,12 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.settings,
         builder: (context, state) => const SettingsScreen(),
+      ),
+      GoRoute(
+        path: '/region/:index',
+        builder: (context, state) => RegionUnlockScreen(
+          regionIndex: int.tryParse(state.pathParameters['index'] ?? '') ?? 1,
+        ),
       ),
       GoRoute(
         path: '/level/:id',

@@ -226,4 +226,16 @@ final class TrStrings extends AppStrings {
   String get nextSlot => 'Sıradaki';
   @override
   String get butterflyLevel => 'Bu bölümün sonunda kelebek var';
+  @override
+  String regionName(int index) => const ['Çayır', 'Böğürtlen Yolu', 'Çitli Bahçe', 'Kelebek Düzü', 'Kütük Korusu', 'Yosun Taşları', 'Gölgeli Patika', 'Arı Çayırı', 'Çiyli Yamaç', 'Fısıltı Ormanı', 'Kozalak Tepesi', 'Ay Işığı Bahçesi', 'Sarmaşık Yolu', 'Kuru Dere', 'Papatya Tarlası', 'Mantar Halkası', 'Rüzgârlı Sırt', 'Kehribar Koru', 'Son Çiçek', 'Kelebek Diyarı'][(index - 1) % 20];
+  @override
+  String regionTag(int index) => 'BÖLGE $index';
+  @override
+  String regionUnlocked(int index) => 'BÖLGE $index AÇILDI';
+  @override
+  String regionLockedHint(int levelId) => 'Bölüm $levelId bitince açılır';
+  @override
+  String get regionEnter => 'Başla';
+  @override
+  String get regionLocked => 'Kilitli bölge';
 }

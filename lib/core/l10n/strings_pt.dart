@@ -226,4 +226,16 @@ final class PtStrings extends AppStrings {
   String get nextSlot => 'Próxima';
   @override
   String get butterflyLevel => 'Uma borboleta espera no fim desta fase';
+  @override
+  String regionName(int index) => const ['O Prado', 'Trilha das Amoras', 'Jardim Cercado', 'Planície das Borboletas', 'Bosque dos Troncos', 'Pedras de Musgo', 'Trilha Sombreada', 'Prado das Abelhas', 'Encosta de Orvalho', 'Mata dos Sussurros', 'Colina das Pinhas', 'Jardim da Lua', 'Caminho da Hera', 'Riacho Seco', 'Campo de Margaridas', 'Anel de Cogumelos', 'Cumeeira do Vento', 'Bosque de Âmbar', 'Última Flor', 'Reino das Borboletas'][(index - 1) % 20];
+  @override
+  String regionTag(int index) => 'REGIÃO $index';
+  @override
+  String regionUnlocked(int index) => 'REGIÃO $index ABERTA';
+  @override
+  String regionLockedHint(int levelId) => 'Abre ao concluir a fase $levelId';
+  @override
+  String get regionEnter => 'Começar';
+  @override
+  String get regionLocked => 'Região bloqueada';
 }

@@ -41,11 +41,19 @@ class GameScreen extends ConsumerWidget {
             child: ForestBackground(
               child: SafeArea(
                 child: switch (pack) {
-                  AsyncData(:final value) when levelId >= 1 && levelId <= value.length =>
-                    _GameBody(levelId: levelId, introducingRule: introRule != null),
-                  AsyncData() => _Message(text: context.strings.levelNotFound(levelId)),
+                  AsyncData(:final value)
+                      when levelId >= 1 && levelId <= value.length =>
+                    _GameBody(
+                      levelId: levelId,
+                      introducingRule: introRule != null,
+                    ),
+                  AsyncData() => _Message(
+                    text: context.strings.levelNotFound(levelId),
+                  ),
                   AsyncError() => _Message(text: context.strings.loadFailed),
-                  _ => const Center(child: CircularProgressIndicator(color: MwColors.lime)),
+                  _ => const Center(
+                    child: CircularProgressIndicator(color: MwColors.lime),
+                  ),
                 },
               ),
             ),
@@ -55,7 +63,9 @@ class GameScreen extends ConsumerWidget {
             Positioned.fill(
               child: RuleIntroCard(
                 rule: introRule,
-                onDismiss: () => ref.read(seenRulesViewModelProvider.notifier).markSeen(introRule),
+                onDismiss: () => ref
+                    .read(seenRulesViewModelProvider.notifier)
+                    .markSeen(introRule),
               ),
             ),
         ],
@@ -83,19 +93,26 @@ class _GameBody extends ConsumerWidget {
     final (label, labelColor) = introducingRule
         ? (strings.newRuleLabel, MwColors.sun)
         : isTutorial
-            ? (strings.tutorialLabel, MwColors.lime)
-            : (strings.difficulty(tier), switch (tier) {
-                DifficultyTier.easy => MwColors.lime,
-                DifficultyTier.medium => MwColors.sun,
-                DifficultyTier.hard => MwColors.berry,
-              });
+        ? (strings.tutorialLabel, MwColors.lime)
+        : (
+            strings.difficulty(tier),
+            switch (tier) {
+              DifficultyTier.easy => MwColors.lime,
+              DifficultyTier.medium => MwColors.sun,
+              DifficultyTier.hard => MwColors.berry,
+            },
+          );
     // 1. bölümün ilk hamlelerinde el işareti ve "Parmağını sürükle" notu.
-    final showHand = levelId == TutorialPolicy.handLevel &&
+    final showHand =
+        levelId == TutorialPolicy.handLevel &&
         state.path.length <= TutorialPolicy.handMoves &&
         !state.isComplete &&
         state.notice == null;
     final handRoute = showHand
-        ? [state.head, ...ref.read(hintFinderProvider).find(state.level, state.path).cells]
+        ? [
+            state.head,
+            ...ref.read(hintFinderProvider).find(state.level, state.path).cells,
+          ]
         : const <Never>[];
 
     // Bölüm bitince kısa bir bekleyişten sonra "Bölüm tamam" ekranına geç.
@@ -108,10 +125,16 @@ class _GameBody extends ConsumerWidget {
 
     final toast = switch (state.notice) {
       GameNotice.reject => MwToast(
-          text: strings.rejectMessage(state.lastReject!, nextNumber: state.nextNumber),
-          kind: MwToastKind.error,
+        text: strings.rejectMessage(
+          state.lastReject!,
+          nextNumber: state.nextNumber,
         ),
-      GameNotice.hint => MwToast(text: strings.hintNotice, kind: MwToastKind.hint),
+        kind: MwToastKind.error,
+      ),
+      GameNotice.hint => MwToast(
+        text: strings.hintNotice,
+        kind: MwToastKind.hint,
+      ),
       null when showHand => MwToast(text: strings.tutorialDrag),
       null => null,
     };
@@ -138,7 +161,7 @@ class _GameBody extends ConsumerWidget {
             child: Stack(
               clipBehavior: Clip.none,
               alignment: Alignment.topCenter,
-              children: [if (toast != null) toast],
+              children: [?toast],
             ),
           ),
           // Tahta kalan alana sığacak kadar büyür (küçük ekranlarda küçülür).
@@ -156,7 +179,10 @@ class _GameBody extends ConsumerWidget {
                     ),
                     if (showHand)
                       Positioned.fill(
-                        child: TutorialHandOverlay(gridSize: state.level.size, route: handRoute),
+                        child: TutorialHandOverlay(
+                          gridSize: state.level.size,
+                          route: handRoute,
+                        ),
                       ),
                   ],
                 ),
@@ -177,11 +203,18 @@ class _GameBody extends ConsumerWidget {
                 child: _isHintShowing(state)
                     ? null
                     : Text(
-                        state.rejectMarker != null ? strings.moveUndone : strings.ruleDescription(state.level.rules),
+                        state.rejectMarker != null
+                            ? strings.moveUndone
+                            : strings.ruleDescription(state.level.rules),
                         textAlign: TextAlign.center,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: MwText.body(14, weight: FontWeight.w600, color: MwColors.softText, height: 1.4),
+                        style: MwText.body(
+                          14,
+                          weight: FontWeight.w600,
+                          color: MwColors.softText,
+                          height: 1.4,
+                        ),
                       ),
               ),
             ),
@@ -193,7 +226,9 @@ class _GameBody extends ConsumerWidget {
           ],
           const SizedBox(height: 12),
           BottomNote(
-            text: isTutorial ? strings.tutorialProgress(TutorialPolicy.tutorialLevels) : _bottomText(strings, state),
+            text: isTutorial
+                ? strings.tutorialProgress(TutorialPolicy.tutorialLevels)
+                : _bottomText(strings, state),
           ),
         ],
       ),
@@ -227,7 +262,14 @@ class _Message extends StatelessWidget {
           Text(text, style: MwText.body(16)),
           TextButton(
             onPressed: () => context.go(AppRoutes.home),
-            child: Text(context.strings.home, style: MwText.body(15, weight: FontWeight.w800, color: MwColors.lime)),
+            child: Text(
+              context.strings.home,
+              style: MwText.body(
+                15,
+                weight: FontWeight.w800,
+                color: MwColors.lime,
+              ),
+            ),
           ),
         ],
       ),

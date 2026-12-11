@@ -145,6 +145,24 @@ abstract class AppStrings {
   String get newBadge;
   String get nextSlot;
   String get butterflyLevel;
+
+  /// Bölgenin adı; [index] 1'den başlar.
+  String regionName(int index);
+
+  /// "BÖLGE 3" gibi kısa bölge etiketi.
+  String regionTag(int index);
+
+  /// "BÖLGE 3 AÇILDI" — bölge açılış kartının başlığı.
+  String regionUnlocked(int index);
+
+  /// Kilitli bölgenin tabelası: hangi bölüm bitince açılacağı.
+  String regionLockedHint(int levelId);
+
+  /// Bölge açılış kartındaki giriş butonu.
+  String get regionEnter;
+
+  /// Kilitli bölge düğümlerinin erişilebilirlik etiketi.
+  String get regionLocked;
 }
 
 extension AppStringsContext on BuildContext {

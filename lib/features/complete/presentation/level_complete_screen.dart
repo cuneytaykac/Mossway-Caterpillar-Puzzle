@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/animation/pulse_provider.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/router/app_routes.dart';
+import '../../region/region_providers.dart';
 import '../../../core/theme/mw_colors.dart';
 import '../../../core/theme/mw_text.dart';
 import '../../../core/widgets/mw/hero_caterpillar.dart';
@@ -117,7 +118,7 @@ class _CompleteBody extends ConsumerWidget {
             child: MwButton(
               label: state.isLast ? strings.home : strings.continueLabel,
               caption: state.isLast ? strings.allLevelsDone : strings.level(id + 1),
-              onPressed: () => context.go(state.isLast ? AppRoutes.home : AppRoutes.level(id + 1)),
+              onPressed: () => context.go(_next(ref, state.isLast, id)),
             ),
           ),
           TextButton(
@@ -131,6 +132,14 @@ class _CompleteBody extends ConsumerWidget {
 }
 
 /// Kozadan çıkıp büyüyerek yerine konan, sonra kanat çırpmaya devam eden kelebek.
+/// Devam adresi: bu bölüm yeni bir bölge açtıysa önce bölge duyurusu,
+/// yoksa doğrudan sıradaki bölüm.
+String _next(WidgetRef ref, bool isLast, int id) {
+  if (isLast) return AppRoutes.home;
+  final opened = ref.read(openedRegionProvider(id));
+  return opened == null ? AppRoutes.level(id + 1) : AppRoutes.region(opened.index);
+}
+
 class _Emergence extends StatelessWidget {
   const _Emergence({required this.species, required this.label, required this.tag});
 

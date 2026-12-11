@@ -37,6 +37,45 @@ abstract final class MwColors {
   static const purpleRay = Color(0xFF6B35A0);
   static const purpleText = Color(0xFFF3D9FF);
 
+  // Bölge bariyerleri: her kilitli bölge, öğreteceği kuralın malzemesinden.
+  /// Diken çalısı: odun gövde ve sivri dikenler.
+  static const barrierWood = Color(0xFF4A2E14);
+  static const barrierWoodLight = Color(0xFF6B4320);
+  static const barrierThorn = Color(0xFFF4E8CE);
+  static const barrierLeaf = Color(0xFF1E4A22);
+  static const barrierLeafLine = Color(0xFF0E2C13);
+  /// Yabani böğürtlen salkımı.
+  static const wildBerry = Color(0xFF3A1856);
+  static const wildBerryLight = Color(0xFF4C2070);
+  static const wildBerryDeep = Color(0xFF2B1140);
+  static const wildBerryLine = Color(0xFF190920);
+  /// Tahta çit bariyeri: çapraz çakılmış kalas.
+  static const fenceBoard = Color(0xFFC98A4A);
+  /// Devrilmiş kütük: kabuk çizgisi ve üstündeki yosun.
+  static const logBarkLine = Color(0xFF5E3517);
+  static const mossBright = Color(0xFF4FA61C);
+  static const mossBrightLine = Color(0xFF2A5A10);
+  /// Çiy perdesi: iki kat yaprak, damar ve ıslak parlama.
+  static const dewLeafBack = Color(0xFF20531F);
+  static const dewLeafBackLine = Color(0xFF0E2A0A);
+  static const dewLeaf = Color(0xFF2F6B33);
+  static const dewLeafLine = Color(0xFF15340F);
+  static const dewVein = Color(0xFF4E9644);
+  static const dewGloss = Color(0xFFDFF7C8);
+  static const dewVine = Color(0xFF3A5E2A);
+  static const dewVineLight = Color(0xFF5F9044);
+  /// Sarmaşık düğümü: gövde, parlama, filiz ve yaprak.
+  static const vineCord = Color(0xFF3E7A3A);
+  static const vineHighlight = Color(0xFF63A851);
+  static const vineTendril = Color(0xFF5EA64C);
+  static const ivyLeaf = Color(0xFF357A38);
+  static const ivyLeafDark = Color(0xFF255A28);
+  /// Kilitli bölgenin karartması ve düğümleri.
+  static const regionVeil = Color(0xFF061E16);
+  static const lockedNode = Color(0xFF0B2B20);
+  static const lockedNodeLine = Color(0xFF1A4A38);
+  static const lockedNodeText = Color(0xFF225845);
+
   // Kontur ve kâğıt
   static const ink = Color(0xFF2A1606);
   static const cream = Color(0xFFFFF6E0);

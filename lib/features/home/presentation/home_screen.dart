@@ -1,10 +1,7 @@
-import 'dart:math' as math;
-
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
-import '../../../core/app_info.dart';
 import '../../../core/l10n/app_strings.dart';
 import '../../../core/router/app_routes.dart';
 import '../../../core/theme/mw_colors.dart';
@@ -14,6 +11,7 @@ import '../../../core/widgets/mw/leaf_mark.dart';
 import '../../../core/widgets/mw/mini_butterfly.dart';
 import '../../../core/widgets/mw/mw_button.dart';
 import '../../../core/widgets/mw/mw_icon_button.dart';
+import '../../region/presentation/widgets/region_strip.dart';
 import 'home_view_model.dart';
 import 'state/home_state.dart';
 import 'widgets/level_map.dart';
@@ -57,6 +55,11 @@ class _HomeBody extends StatelessWidget {
             currentLevel: state.allDone ? 0 : state.playLevel,
             highestCompleted: state.highestCompleted,
             onOpen: (level) => context.go(AppRoutes.level(level)),
+            lockedFromLevel: state.lockedFromLevel,
+            lockedRegion: state.lockedRegion,
+            lockedBarrier: state.lockedBarrier,
+            lockedRule: state.lockedRule,
+            lockedUnlockedBy: state.lockedUnlockedBy,
             bottomInset: 230 + MediaQuery.paddingOf(context).bottom,
             topInset: 130 + MediaQuery.paddingOf(context).top,
           ),
@@ -79,11 +82,7 @@ class _HomeBody extends StatelessWidget {
                     semanticLabel: strings.leavesEatenLabel(state.leavesEaten),
                   ),
                   MwCounter(
-                    leading: Container(
-                      width: 28,
-                      height: 28,
-                      decoration: const BoxDecoration(color: MwColors.berry, shape: BoxShape.circle),
-                    ),
+                    leading: const MiniButterfly(width: 30),
                     value: '${state.totalButterflies}',
                     semanticLabel: strings.butterfliesCount(state.butterflies, state.gardenSlots),
                   ),
@@ -106,10 +105,11 @@ class _HomeBody extends StatelessWidget {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   Padding(
-                    padding: const EdgeInsets.only(left: 2, bottom: 14),
-                    child: Transform.rotate(
-                      angle: -4 * math.pi / 180,
-                      child: Text(AppInfo.name, style: MwText.display(30, color: MwColors.lime)),
+                    padding: const EdgeInsets.only(bottom: 12),
+                    child: RegionStrip(
+                      index: state.regionIndex,
+                      done: state.regionDone,
+                      size: state.regionSize,
                     ),
                   ),
                   Row(
