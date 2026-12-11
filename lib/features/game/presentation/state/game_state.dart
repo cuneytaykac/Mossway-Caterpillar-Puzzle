@@ -38,6 +38,11 @@ abstract class GameState with _$GameState {
 
     /// Oyun alanının üstündeki not; `null` ise not yok.
     GameNotice? notice,
+
+    /// Tırtıl sürüklenirken tünelden geçti: parmak hâlâ giriş ucunun
+    /// yanındadır. Parmak kalkana ya da çıkış ucunun yanına gelene kadar
+    /// dokunuşlar yok sayılır (yoksa tırtıl parmağa doğru geri çekilir).
+    @Default(false) bool waitForLift,
   }) = _GameState;
 
   int get eatenCount => path.length;

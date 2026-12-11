@@ -37,15 +37,27 @@ final class FenceRule implements MoveRule {
       c.level.hasWallBetween(c.head, c.target) ? RejectReason.blockedByFence : null;
 }
 
-/// Tek yönlü yapraktan yalnızca okun gösterdiği yöne çıkılır.
-final class OneWayRule implements MoveRule {
-  const OneWayRule();
+/// Kaygan yaprakta dönülmez: girildiği yönde düz çıkılır.
+final class SlipRule implements MoveRule {
+  const SlipRule();
 
   @override
   RejectReason? check(MoveContext c) {
-    final exit = c.level.exitDirectionOf(c.head);
-    if (exit == null) return null;
-    return c.head.step(exit) == c.target ? null : RejectReason.wrongDirection;
+    final previous = c.previous;
+    if (previous == null || !c.level.isSlip(c.head)) return null;
+    return c.isStraight ? null : RejectReason.mustGoStraight;
+  }
+}
+
+/// Kıvrık yaprakta düz geçilmez: sağa ya da sola dönülür.
+final class CurlRule implements MoveRule {
+  const CurlRule();
+
+  @override
+  RejectReason? check(MoveContext c) {
+    final previous = c.previous;
+    if (previous == null || !c.level.isCurl(c.head)) return null;
+    return c.isStraight ? RejectReason.mustTurn : null;
   }
 }
 

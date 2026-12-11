@@ -15,25 +15,33 @@ final class CaterpillarDrawing {
 
   /// [points]: gövde karelerinin merkezleri, kuyruktan başa.
   /// [scale]: 6×6 tahtaya göre ölçek (kare / 49,33).
-  void paint(Canvas canvas, List<Offset> points, double scale) {
+  /// [jumps]: `points[i - 1] → points[i]` geçişi tünelden olan `i` değerleri;
+  /// bu iki kare arasında gövde çizilmez (tırtıl kütüğün içindedir).
+  void paint(Canvas canvas, List<Offset> points, double scale, {Set<int> jumps = const {}}) {
     if (points.isEmpty) return;
-    final body = points.length > bodyCells ? points.sublist(points.length - bodyCells) : points;
+    final first = points.length > bodyCells ? points.length - bodyCells : 0;
+    final body = points.sublist(first);
+    bool jumpAfter(int i) => jumps.contains(first + i + 1);
     final ink = Paint()..color = MwColors.ink;
 
     // Boğumlar: kare merkezleri ve aralarındaki orta noktalar.
     final segs = <Offset>[];
     for (var i = 0; i < body.length - 1; i++) {
-      segs
-        ..add(body[i])
-        ..add((body[i] + body[i + 1]) / 2);
+      segs.add(body[i]);
+      if (!jumpAfter(i)) segs.add((body[i] + body[i + 1]) / 2);
     }
     final m = segs.length;
     double radiusAt(int i) => (11 + 5 * (m <= 1 ? 1 : i / (m - 1))) * scale;
 
     if (body.length > 1) {
       final shadow = Path()..moveTo(body.first.dx, body.first.dy);
-      for (final p in body.skip(1)) {
-        shadow.lineTo(p.dx, p.dy);
+      for (var i = 1; i < body.length; i++) {
+        final p = body[i];
+        if (jumpAfter(i - 1)) {
+          shadow.moveTo(p.dx, p.dy);
+        } else {
+          shadow.lineTo(p.dx, p.dy);
+        }
       }
       canvas.drawPath(
         shadow.shift(const Offset(2, 4)),

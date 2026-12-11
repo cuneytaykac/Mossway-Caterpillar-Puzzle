@@ -15,7 +15,6 @@ import '../../../core/widgets/mw/mw_button.dart';
 import '../../garden/domain/species.dart';
 import '../../garden/presentation/species_text.dart';
 import '../../garden/presentation/widgets/butterfly_art.dart';
-import '../../level/level_providers.dart';
 import '../../progress/domain/progress.dart';
 import 'level_complete_view_model.dart';
 import 'state/level_complete_state.dart';
@@ -63,7 +62,7 @@ class _CompleteBody extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final strings = context.strings;
     final id = state.level.id;
-    final tier = ref.watch(difficultyRankingProvider).tierOf(state.level);
+    final tier = state.level.tier;
     final species = Species.ofIndex(id ~/ Progress.levelsPerButterfly - 1);
     final speciesName = SpeciesText.name(context, species);
     return Padding(

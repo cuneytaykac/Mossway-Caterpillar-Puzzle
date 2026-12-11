@@ -1,6 +1,6 @@
 import '../model/puzzle.dart';
 
-enum ClueKind { number, wall, oneWay }
+enum ClueKind { number, wall, slip, curl }
 
 /// Amaçlanan çözüm ile çözücünün bulduğu ikinci çözümün ayrıldığı yer.
 /// `solution[index - 1] == alternative[index - 1]`, `solution[index] != alternative[index]`.

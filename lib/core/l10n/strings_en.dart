@@ -33,7 +33,9 @@ final class EnStrings extends AppStrings {
   @override
   String ruleName(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'fences',
-        LevelRule.oneWay => 'one-way leaves',
+        LevelRule.tunnel => 'log tunnels',
+        LevelRule.slip => 'slippery leaves',
+        LevelRule.curl => 'curly leaves',
         LevelRule.numbers => '',
       };
   @override
@@ -59,7 +61,9 @@ final class EnStrings extends AppStrings {
   String ruleDescription(Set<LevelRule> rules) => [
         'Eat the berries in order and visit every leaf once.',
         if (rules.contains(LevelRule.walls)) 'Fences block the way.',
-        if (rules.contains(LevelRule.oneWay)) 'Leave arrow leaves in the arrow\'s direction.',
+        if (rules.contains(LevelRule.tunnel)) 'Crawl into a log and you come out of the other end with the same colour.',
+        if (rules.contains(LevelRule.slip)) 'You can\'t turn on a slippery leaf.',
+        if (rules.contains(LevelRule.curl)) 'You can\'t go straight across a curly leaf.',
       ].join(' ');
   @override
   String get moveUndone => 'Move undone, no lives lost.';
@@ -69,10 +73,11 @@ final class EnStrings extends AppStrings {
         RejectReason.notAdjacent => 'The caterpillar only moves to a neighboring leaf',
         RejectReason.alreadyEaten => 'This leaf is already eaten',
         RejectReason.blockedByFence => 'The fence blocks the way!',
-        RejectReason.wrongDirection => 'Leave this leaf in the arrow\'s direction',
         RejectReason.wrongBerry =>
           nextNumber == null ? 'Berries are eaten in order' : 'Berry $nextNumber comes first!',
         RejectReason.finishTooEarly => 'The last berry comes last',
+        RejectReason.mustGoStraight => 'Slippery leaf: go straight, no turning!',
+        RejectReason.mustTurn => 'Curly leaf: you must turn here!',
       };
   @override
   String get hintNotice => 'Hint: the next 3 leaves are glowing';
@@ -147,12 +152,16 @@ final class EnStrings extends AppStrings {
   @override
   String ruleTitle(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Fences',
-        LevelRule.oneWay || LevelRule.numbers => 'One-way leaves',
+        LevelRule.tunnel || LevelRule.numbers => 'Log tunnels',
+        LevelRule.slip => 'Slippery leaves',
+        LevelRule.curl => 'Curly leaves',
       };
   @override
   String ruleExplain(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'You can\'t cross an edge with a fence; go around it.',
-        LevelRule.oneWay || LevelRule.numbers => 'If you enter an arrow leaf, you must leave in the direction it points.',
+        LevelRule.tunnel || LevelRule.numbers => 'Crawl into one end of a hollow log and you pop out of the other end with the same colour.',
+        LevelRule.slip => 'Dewy leaves are slippery: you can\'t turn on them, so cross straight and leave on the opposite side.',
+        LevelRule.curl => 'You can\'t go straight across a curly-arrow leaf; you must turn left or right.',
       };
   @override
   String get gotIt => 'Got it';

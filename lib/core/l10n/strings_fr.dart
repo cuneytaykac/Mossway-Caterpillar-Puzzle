@@ -33,7 +33,9 @@ final class FrStrings extends AppStrings {
   @override
   String ruleName(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'clôtures',
-        LevelRule.oneWay => 'feuilles à sens unique',
+        LevelRule.tunnel => 'tunnels de bûche',
+        LevelRule.slip => 'feuilles glissantes',
+        LevelRule.curl => 'feuilles enroulées',
         LevelRule.numbers => '',
       };
   @override
@@ -59,7 +61,9 @@ final class FrStrings extends AppStrings {
   String ruleDescription(Set<LevelRule> rules) => [
         'Mange les baies dans l\'ordre et passe une fois sur chaque feuille.',
         if (rules.contains(LevelRule.walls)) 'Les clôtures bloquent le passage.',
-        if (rules.contains(LevelRule.oneWay)) 'On quitte une feuille fléchée dans le sens de la flèche.',
+        if (rules.contains(LevelRule.tunnel)) 'Qui entre dans une bûche ressort par l\'autre bout de même couleur.',
+        if (rules.contains(LevelRule.slip)) 'On ne tourne pas sur une feuille glissante.',
+        if (rules.contains(LevelRule.curl)) 'On ne traverse pas tout droit une feuille enroulée.',
       ].join(' ');
   @override
   String get moveUndone => 'Coup annulé, aucune vie perdue.';
@@ -69,10 +73,11 @@ final class FrStrings extends AppStrings {
         RejectReason.notAdjacent => 'La chenille ne passe qu\'à la feuille voisine',
         RejectReason.alreadyEaten => 'Cette feuille est déjà mangée',
         RejectReason.blockedByFence => 'La clôture bloque le passage !',
-        RejectReason.wrongDirection => 'Sors de cette feuille dans le sens de la flèche',
         RejectReason.wrongBerry =>
           nextNumber == null ? 'Les baies se mangent dans l\'ordre' : 'D\'abord la baie $nextNumber !',
         RejectReason.finishTooEarly => 'La dernière baie se mange en dernier',
+        RejectReason.mustGoStraight => 'Feuille glissante : tout droit, sans tourner !',
+        RejectReason.mustTurn => 'Feuille enroulée : il faut tourner ici !',
       };
   @override
   String get hintNotice => 'Indice : les 3 prochaines feuilles brillent';
@@ -147,12 +152,16 @@ final class FrStrings extends AppStrings {
   @override
   String ruleTitle(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Clôtures',
-        LevelRule.oneWay || LevelRule.numbers => 'Feuilles à sens unique',
+        LevelRule.tunnel || LevelRule.numbers => 'Tunnels de bûche',
+        LevelRule.slip => 'Feuilles glissantes',
+        LevelRule.curl => 'Feuilles enroulées',
       };
   @override
   String ruleExplain(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'On ne traverse pas une clôture ; contourne-la.',
-        LevelRule.oneWay || LevelRule.numbers => 'Si tu entres sur une feuille fléchée, tu dois sortir dans le sens de la flèche.',
+        LevelRule.tunnel || LevelRule.numbers => 'Entre par un bout d\'une bûche creuse et tu ressors par l\'autre bout de la même couleur.',
+        LevelRule.slip => 'Sur une feuille couverte de gouttes, impossible de tourner : traverse tout droit et sors du côté opposé.',
+        LevelRule.curl => 'On ne peut pas traverser tout droit une feuille à flèche enroulée ; tourne à gauche ou à droite.',
       };
   @override
   String get gotIt => 'Compris';

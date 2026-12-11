@@ -1,7 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../garden/domain/garden.dart';
-import '../../level/domain/difficulty_tier.dart';
 import '../../level/domain/level.dart';
 import '../../level/level_providers.dart';
 import '../../progress/domain/progress.dart';
@@ -16,7 +15,12 @@ final homeViewModelProvider =
 /// Alan tutmaz; ikisinden biri değişince state yeniden hesaplanır.
 class HomeViewModel extends Notifier<AsyncValue<HomeState>> {
   /// Ana ekranda tanıtılan kurallar (sayılar zaten ilk bölümden beri var).
-  static const _teasedRules = {LevelRule.walls, LevelRule.oneWay};
+  static const _teasedRules = {
+    LevelRule.walls,
+    LevelRule.tunnel,
+    LevelRule.slip,
+    LevelRule.curl,
+  };
 
   @override
   AsyncValue<HomeState> build() {
@@ -45,10 +49,10 @@ class HomeViewModel extends Notifier<AsyncValue<HomeState>> {
       levelCount: levels.length,
       highestCompleted: progress.highestCompleted,
       totalButterflies: progress.butterflies,
-      difficulty: DifficultyRanking(levels).tierOf(levels[playLevel - 1]),
+      difficulty: levels[playLevel - 1].tier,
       leavesEaten: ref.watch(leafTotalProvider),
       butterflies: garden.filled,
-      gardenSlots: Garden.slotsPerGarden,
+      gardenSlots: garden.slots.length,
       nextRule: teaser?.rule,
       nextRuleLevel: teaser?.levelId,
     );

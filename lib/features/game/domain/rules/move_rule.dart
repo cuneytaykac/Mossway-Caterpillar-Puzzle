@@ -14,6 +14,17 @@ final class MoveContext {
 
   Cell get head => path.last;
 
+  /// Baştan bir önceki hücre; tırtıl henüz ilk hücredeyse `null`.
+  Cell? get previous => path.length < 2 ? null : path[path.length - 2];
+
+  /// `önceki → baş → hedef` düz bir çizgi mi? Baş ilk hücreyse `false`.
+  bool get isStraight {
+    final p = previous;
+    if (p == null) return false;
+    return head.row - p.row == target.row - head.row &&
+        head.col - p.col == target.col - head.col;
+  }
+
   /// Sıradaki böğürtlenin numarası.
   int get nextNumber => path.where((c) => level.numberAt(c) != null).length + 1;
 }

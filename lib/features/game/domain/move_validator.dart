@@ -14,7 +14,8 @@ final class MoveValidator {
           AdjacencyRule(),
           NotEatenRule(),
           FenceRule(),
-          OneWayRule(),
+          SlipRule(),
+          CurlRule(),
           BerryOrderRule(),
           FinishLastRule(),
         ];

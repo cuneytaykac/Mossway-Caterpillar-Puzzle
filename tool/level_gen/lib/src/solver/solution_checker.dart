@@ -16,10 +16,19 @@ final class SolutionChecker {
       final cell = path[i];
       if (i > 0) {
         final previous = path[i - 1];
-        if (!puzzle.grid.areAdjacent(previous, cell)) return false;
-        if (puzzle.isWalled(previous, cell)) return false;
-        final forced = puzzle.oneWay[previous];
-        if (forced != null && forced != cell) return false;
+        final jump = puzzle.tunnels[previous] == cell;
+        if (!jump && !puzzle.grid.areAdjacent(previous, cell)) return false;
+        if (!jump && puzzle.isWalled(previous, cell)) return false;
+        // Tünele komşudan girildiyse sıradaki hücre öbür uç olmalı.
+        final other = puzzle.tunnels[previous];
+        if (other != null && !jump && (i < 2 || path[i - 2] != other)) return false;
+      }
+      if (puzzle.tunnels.containsKey(cell) && (i == 0 || i == path.length - 1)) return false;
+      if (puzzle.slip.contains(cell) || puzzle.curl.contains(cell)) {
+        if (i == 0 || i == path.length - 1) return false;
+        final straight = puzzle.grid.isStraight(path[i - 1], cell, path[i + 1]);
+        if (puzzle.slip.contains(cell) && !straight) return false;
+        if (puzzle.curl.contains(cell) && straight) return false;
       }
       final rank = order[cell];
       if (rank != null) {

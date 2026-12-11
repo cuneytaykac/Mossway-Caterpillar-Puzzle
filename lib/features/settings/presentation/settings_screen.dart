@@ -1,5 +1,6 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show kDebugMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
@@ -131,6 +132,19 @@ class SettingsScreen extends ConsumerWidget {
                             },
                           ),
                         ]),
+                        // Test alanı yalnızca geliştirirken görünür; mağaza sürümünde yoktur.
+                        if (kDebugMode) ...[
+                          const SizedBox(height: 16),
+                          _Group(rows: [
+                            _Row(
+                              icon: Icons.science_outlined,
+                              tint: MwColors.berry,
+                              label: 'Test alanı',
+                              trailing: const _Value(text: 'DEV'),
+                              onTap: () => context.go(AppRoutes.dev),
+                            ),
+                          ]),
+                        ],
                       ],
                     ),
                   ),

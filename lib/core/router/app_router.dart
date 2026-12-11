@@ -2,6 +2,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../features/complete/presentation/level_complete_screen.dart';
+import '../../features/dev/presentation/dev_screen.dart';
 import '../../features/game/presentation/game_screen.dart';
 import '../../features/garden/presentation/garden_screen.dart';
 import '../../features/home/presentation/home_screen.dart';
@@ -29,6 +30,10 @@ final appRouterProvider = Provider<GoRouter>((ref) {
       GoRoute(
         path: AppRoutes.garden,
         builder: (context, state) => const GardenScreen(),
+      ),
+      GoRoute(
+        path: AppRoutes.dev,
+        builder: (context, state) => const DevScreen(),
       ),
       GoRoute(
         path: AppRoutes.settings,

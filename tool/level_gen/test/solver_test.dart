@@ -1,3 +1,5 @@
+import 'dart:math';
+
 import 'package:level_gen/level_gen.dart';
 import 'package:test/test.dart';
 
@@ -37,12 +39,44 @@ void main() {
     }
   });
 
-  test('tek yönlü hücreden yalnızca okun yönünde çıkılır', () {
-    final puzzle = Puzzle(grid: grid, numbers: [0, 8], oneWay: {1: 2});
-    for (final s in solver.solve(puzzle, limit: 100).solutions) {
-      final i = s.indexOf(1);
-      expect(s[i + 1], 2);
+  test('tünele girilen uçtan öbür uca geçilir; tünelli yol geçerlidir', () {
+    const g4 = Grid(4);
+    const snake4 = [0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11, 15, 14, 13, 12];
+    TunneledPath? dug;
+    for (var seed = 0; dug == null; seed++) {
+      dug = const TunnelDigger().dig(g4, snake4, 1, Random(seed));
     }
+    final path = dug.path;
+    final puzzle = Puzzle(grid: g4, numbers: [path.first, path.last], tunnels: dug.tunnels);
+    expect(checker.isValid(puzzle, path), isTrue);
+    final solutions = solver.solve(puzzle, limit: 200).solutions;
+    expect(solutions, contains(path));
+    final (a, b) = (dug.tunnels.keys.first, dug.tunnels.values.first);
+    for (final s in solutions) {
+      expect(checker.isValid(puzzle, s), isTrue);
+      expect((s.indexOf(a) - s.indexOf(b)).abs(), 1, reason: 'tünel uçları arka arkaya');
+    }
+  });
+
+  test('kaygan yaprakta dönülmez: tek çözüm yılan yol kalır', () {
+    // Yılan yol 1 numaralı hücreden düz geçer; öbür çözüm orada döner.
+    final puzzle = Puzzle(grid: grid, numbers: [0, 8], slip: {1});
+    final result = solver.solve(puzzle, limit: 100);
+    expect(result.solutions, [snake]);
+    expect(checker.isValid(puzzle, snake), isTrue);
+  });
+
+  test('kıvrık yaprakta düz geçilmez: yılan yol elenir', () {
+    final puzzle = Puzzle(grid: grid, numbers: [0, 8], curl: {1});
+    final result = solver.solve(puzzle, limit: 100);
+    expect(result.solutions, hasLength(1));
+    expect(result.solutions.single, isNot(snake));
+    expect(checker.isValid(puzzle, snake), isFalse);
+  });
+
+  test('kaygan ya da kıvrık yaprak yolun başında ya da sonunda olamaz', () {
+    expect(checker.isValid(Puzzle(grid: grid, numbers: [0, 8], slip: {0}), snake), isFalse);
+    expect(checker.isValid(Puzzle(grid: grid, numbers: [0, 8], curl: {8}), snake), isFalse);
   });
 
   test('sayılar yalnızca sırayla ziyaret edilir', () {

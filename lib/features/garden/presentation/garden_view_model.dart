@@ -22,7 +22,7 @@ class GardenViewModel extends Notifier<AsyncValue<GardenState>> {
       GardenState(
         gardenNumber: garden.number,
         filled: garden.filled,
-        slotCount: Garden.slotsPerGarden,
+        slotCount: garden.slots.length,
         slots: garden.slots,
         playLevel: math.min(progress.currentLevel, levels.length),
         totalLevels: levels.length,

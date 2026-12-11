@@ -33,7 +33,9 @@ final class DeStrings extends AppStrings {
   @override
   String ruleName(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Zäune',
-        LevelRule.oneWay => 'Einbahn-Blätter',
+        LevelRule.tunnel => 'Baumstamm-Tunnel',
+        LevelRule.slip => 'rutschige Blätter',
+        LevelRule.curl => 'Kringelblätter',
         LevelRule.numbers => '',
       };
   @override
@@ -59,7 +61,9 @@ final class DeStrings extends AppStrings {
   String ruleDescription(Set<LevelRule> rules) => [
         'Friss die Beeren der Reihe nach und besuche jedes Blatt einmal.',
         if (rules.contains(LevelRule.walls)) 'Zäune versperren den Weg.',
-        if (rules.contains(LevelRule.oneWay)) 'Pfeilblätter verlässt du in Pfeilrichtung.',
+        if (rules.contains(LevelRule.tunnel)) 'Wer in einen Stamm kriecht, kommt am gleichfarbigen anderen Ende heraus.',
+        if (rules.contains(LevelRule.slip)) 'Auf rutschigen Blättern wird nicht abgebogen.',
+        if (rules.contains(LevelRule.curl)) 'Über Kringelblätter geht es nicht geradeaus.',
       ].join(' ');
   @override
   String get moveUndone => 'Zug zurückgenommen, kein Leben verloren.';
@@ -69,10 +73,11 @@ final class DeStrings extends AppStrings {
         RejectReason.notAdjacent => 'Die Raupe geht nur aufs Nachbarblatt',
         RejectReason.alreadyEaten => 'Dieses Blatt ist schon gefressen',
         RejectReason.blockedByFence => 'Der Zaun versperrt den Weg!',
-        RejectReason.wrongDirection => 'Dieses Blatt nur in Pfeilrichtung verlassen',
         RejectReason.wrongBerry =>
           nextNumber == null ? 'Beeren werden der Reihe nach gefressen' : 'Zuerst Beere $nextNumber!',
         RejectReason.finishTooEarly => 'Die letzte Beere kommt zum Schluss',
+        RejectReason.mustGoStraight => 'Rutschig: geradeaus, nicht abbiegen!',
+        RejectReason.mustTurn => 'Kringelblatt: hier musst du abbiegen!',
       };
   @override
   String get hintNotice => 'Tipp: Die nächsten 3 Blätter leuchten';
@@ -147,12 +152,16 @@ final class DeStrings extends AppStrings {
   @override
   String ruleTitle(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Zäune',
-        LevelRule.oneWay || LevelRule.numbers => 'Einbahn-Blätter',
+        LevelRule.tunnel || LevelRule.numbers => 'Baumstamm-Tunnel',
+        LevelRule.slip => 'Rutschige Blätter',
+        LevelRule.curl => 'Kringelblätter',
       };
   @override
   String ruleExplain(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Über einen Zaun geht es nicht; lauf außen herum.',
-        LevelRule.oneWay || LevelRule.numbers => 'Betrittst du ein Pfeilblatt, musst du es in Pfeilrichtung verlassen.',
+        LevelRule.tunnel || LevelRule.numbers => 'Kriechst du in ein Ende eines hohlen Stamms, kommst du am anderen Ende mit derselben Farbe heraus.',
+        LevelRule.slip => 'Auf einem Tropfenblatt kannst du nicht abbiegen; geh geradeaus und verlass es auf der gegenüberliegenden Seite.',
+        LevelRule.curl => 'Über ein Blatt mit Kringelpfeil geht es nicht geradeaus; du musst nach links oder rechts abbiegen.',
       };
   @override
   String get gotIt => 'Verstanden';

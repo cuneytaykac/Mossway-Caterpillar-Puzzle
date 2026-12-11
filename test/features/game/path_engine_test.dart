@@ -5,7 +5,6 @@ import 'package:tirtil/features/game/domain/move_validator.dart';
 import 'package:tirtil/features/game/domain/path_engine.dart';
 import 'package:tirtil/features/game/domain/reject_reason.dart';
 import 'package:tirtil/features/level/domain/cell.dart';
-import 'package:tirtil/features/level/domain/direction.dart';
 import 'package:tirtil/features/level/domain/level.dart';
 import 'package:tirtil/features/level/domain/wall.dart';
 
@@ -17,13 +16,21 @@ void main() {
     Cell(0, 0), Cell(0, 1), Cell(0, 2), Cell(1, 2), Cell(1, 1),
     Cell(1, 0), Cell(2, 0), Cell(2, 1), Cell(2, 2),
   ];
-  Level level({Set<Wall> walls = const {}, Map<Cell, Direction> oneWay = const {}}) => Level(
+  Level level({
+    Set<Wall> walls = const {},
+    List<Tunnel> tunnels = const [],
+    Set<Cell> slip = const {},
+    Set<Cell> curl = const {},
+  }) =>
+      Level(
         id: 1,
         size: 3,
         numbers: const [Cell(0, 0), Cell(1, 1), Cell(2, 2)],
         solution: solution,
         walls: walls,
-        oneWay: oneWay,
+        tunnels: tunnels,
+        slip: slip,
+        curl: curl,
       );
 
   List<Cell> play(Level l, List<Cell> cells) {
@@ -65,19 +72,40 @@ void main() {
     expect(reasonFor(l, const [Cell(0, 0)], const Cell(0, 1)), RejectReason.blockedByFence);
   });
 
-  test('tek yönlü yapraktan yalnızca ok yönüne çıkılır', () {
-    final l = level(oneWay: {const Cell(0, 1): Direction.right});
+  test('tünele girilince öbür uçtan çıkılır; geri al ikisini birden siler', () {
+    final l = level(tunnels: const [(a: Cell(0, 1), b: Cell(2, 0))]);
+    final result = engine.enter(l, const [Cell(0, 0)], const Cell(0, 1));
+    expect(result, isA<MoveAccepted>());
+    final accepted = result as MoveAccepted;
+    expect(accepted.throughTunnel, isTrue);
+    expect(accepted.path, const [Cell(0, 0), Cell(0, 1), Cell(2, 0)]);
+    expect(engine.undo(l, accepted.path), const [Cell(0, 0)]);
+    // Tünel ağzına dokunmak tırtılı kütükte bırakmaz: öbür uç da kalır.
+    final longer = [...accepted.path, const Cell(2, 1)];
+    expect((engine.enter(l, longer, const Cell(0, 1)) as MoveTruncated).path,
+        const [Cell(0, 0), Cell(0, 1), Cell(2, 0)]);
+  });
+
+  test('kaygan yaprakta dönülmez, düz geçilir', () {
+    final l = level(slip: {const Cell(0, 1)});
     final path = play(l, const [Cell(0, 1)]);
-    expect(reasonFor(l, path, const Cell(1, 1)), RejectReason.wrongDirection);
+    expect(reasonFor(l, path, const Cell(1, 1)), RejectReason.mustGoStraight);
     expect(engine.enter(l, path, const Cell(0, 2)), isA<MoveAccepted>());
+  });
+
+  test('kıvrık yaprakta düz geçilmez, dönülür', () {
+    final l = level(curl: {const Cell(0, 1)});
+    final path = play(l, const [Cell(0, 1)]);
+    expect(reasonFor(l, path, const Cell(0, 2)), RejectReason.mustTurn);
+    expect(engine.enter(l, path, const Cell(1, 1)), isA<MoveAccepted>());
   });
 
   test('gövdedeki eski hücreye dokunmak yolu kısaltır, geri al son adımı siler', () {
     final path = play(level(), const [Cell(0, 1), Cell(0, 2), Cell(1, 2)]);
     final cut = engine.enter(level(), path, const Cell(0, 1));
     expect((cut as MoveTruncated).path, const [Cell(0, 0), Cell(0, 1)]);
-    expect(engine.undo(path), const [Cell(0, 0), Cell(0, 1), Cell(0, 2)]);
-    expect(engine.undo(const [Cell(0, 0)]), const [Cell(0, 0)]);
+    expect(engine.undo(level(), path), const [Cell(0, 0), Cell(0, 1), Cell(0, 2)]);
+    expect(engine.undo(level(), const [Cell(0, 0)]), const [Cell(0, 0)]);
   });
 
   test('ipucu, sapılan yeri ve sıradaki 3 hücreyi verir', () {

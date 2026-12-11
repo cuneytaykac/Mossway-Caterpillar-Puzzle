@@ -10,7 +10,12 @@ abstract final class TutorialPolicy {
   static const handMoves = 3;
 
   /// Tanıtım kartı olan kurallar (sayılar öğreticide anlatılıyor).
-  static const introducedRules = {LevelRule.walls, LevelRule.oneWay};
+  static const introducedRules = {
+    LevelRule.walls,
+    LevelRule.tunnel,
+    LevelRule.slip,
+    LevelRule.curl,
+  };
 
   static bool isTutorial(int levelId) => levelId <= tutorialLevels;
 

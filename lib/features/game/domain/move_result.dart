@@ -8,9 +8,17 @@ sealed class MoveResult {
 
 /// Tırtıl yeni hücreye geçti.
 final class MoveAccepted extends MoveResult {
-  const MoveAccepted({required this.path, required this.ateBerry, required this.isComplete});
+  const MoveAccepted({
+    required this.path,
+    required this.ateBerry,
+    required this.isComplete,
+    this.throughTunnel = false,
+  });
 
   final List<Cell> path;
+
+  /// Tırtıl bir tünele girip öbür uçtan çıktı (yola iki hücre eklendi).
+  final bool throughTunnel;
   final bool ateBerry;
   final bool isComplete;
 }

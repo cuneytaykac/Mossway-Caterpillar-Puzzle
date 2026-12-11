@@ -21,8 +21,28 @@ void main() {
   final strategies = <ClueStrategy>[
     const NumberClue(),
     const WallClue(),
-    const OneWayClue(),
   ];
+
+  /// Kaygan ve kıvrık ipuçları her ayrılmada kullanılamaz (iki yol da aynı
+  /// biçimde geçebilir); bu yüzden kullanılabildikleri bir ayrılma aranır.
+  for (final strategy in const <ClueStrategy>[SlipClue(), CurlClue()]) {
+    test('${strategy.kind.name}: ikinci çözümü eler, amaçlananı korur', () {
+      final puzzle = Puzzle(grid: grid, numbers: [0, 12]);
+      var applied = 0;
+      for (final s in solver.solve(puzzle, limit: 100).solutions) {
+        if (s.join(',') == intended.join(',')) continue;
+        final next = strategy.apply(puzzle, Divergence.between(intended, s));
+        if (next == null) continue;
+        applied++;
+        expect(checker.isValid(next, intended), isTrue);
+        expect(checker.isValid(next, s), isFalse);
+        final marks = {...next.slip, ...next.curl};
+        expect(marks, isNot(contains(0)));
+        expect(marks, isNot(contains(12)));
+      }
+      expect(applied, greaterThan(0));
+    });
+  }
 
   for (final strategy in strategies) {
     test('${strategy.kind.name}: ikinci çözümü eler, amaçlananı korur', () {
@@ -39,8 +59,8 @@ void main() {
     final result = enforcer.enforce(
       Puzzle(grid: grid, numbers: [0, 12]),
       intended,
-      weights: {ClueKind.number: 1, ClueKind.wall: 1, ClueKind.oneWay: 1},
-      limits: const ClueLimits(maxNumbers: 16, maxWalls: 16, maxOneWay: 16),
+      weights: {ClueKind.number: 1, ClueKind.wall: 1},
+      limits: const ClueLimits(maxNumbers: 16, maxWalls: 16),
       random: _FixedRandom(),
     );
     expect(result, isNotNull);

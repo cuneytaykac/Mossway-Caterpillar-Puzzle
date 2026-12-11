@@ -27,13 +27,14 @@ class LevelCompleteViewModel extends Notifier<AsyncValue<LevelCompleteState>> {
     }
     final level = levels[levelId - 1];
     final earned = Progress.earnsButterfly(levelId);
+    final garden = Garden.forButterflies(progress.butterflies);
     return AsyncData(
       LevelCompleteState(
         level: level,
         isLast: levelId >= levels.length,
         earnedButterfly: earned,
-        butterflies: Garden.forButterflies(progress.butterflies).filled,
-        gardenSlots: Garden.slotsPerGarden,
+        butterflies: garden.filled,
+        gardenSlots: garden.slots.length,
         levelsToNextButterfly:
             Progress.levelsPerButterfly - levelId % Progress.levelsPerButterfly,
         leavesGained: level.cellCount,

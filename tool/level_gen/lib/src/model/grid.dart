@@ -42,6 +42,10 @@ final class Grid {
     return Direction.values.firstWhere((d) => d.dRow == dr && d.dCol == dc);
   }
 
+  /// `a → b → c` geçişi düz mü (giriş ve çıkış aynı yönde)?
+  /// Üç hücre ardışık komşu olmalıdır.
+  bool isStraight(int a, int b, int c) => b - a == c - b;
+
   /// Hücreyi JSON için `[satır, sütun]` biçimine çevirir.
   List<int> toRowCol(int cell) => [rowOf(cell), colOf(cell)];
 }

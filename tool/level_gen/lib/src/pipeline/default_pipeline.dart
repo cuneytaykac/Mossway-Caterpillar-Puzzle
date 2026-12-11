@@ -1,5 +1,5 @@
 import '../clues/number_clue.dart';
-import '../clues/one_way_clue.dart';
+import '../clues/shape_clue.dart';
 import '../clues/wall_clue.dart';
 import '../difficulty/difficulty_scorer.dart';
 import '../numbers/number_placer.dart';
@@ -16,7 +16,12 @@ LevelPipeline buildDefaultPipeline() {
     numberPlacer: const SpacedNumberPlacer(),
     uniquenessEnforcer: UniquenessEnforcer(
       solver: solver,
-      strategies: const [NumberClue(), WallClue(), OneWayClue()],
+      strategies: const [
+        NumberClue(),
+        WallClue(),
+        SlipClue(),
+        CurlClue(),
+      ],
     ),
     difficultyScorer: const DefaultDifficultyScorer(),
   );

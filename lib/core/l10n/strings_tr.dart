@@ -33,7 +33,9 @@ final class TrStrings extends AppStrings {
   @override
   String ruleName(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'çitler',
-        LevelRule.oneWay => 'tek yönlü yapraklar',
+        LevelRule.tunnel => 'kütük tünelleri',
+        LevelRule.slip => 'kaygan yapraklar',
+        LevelRule.curl => 'kıvrık yapraklar',
         LevelRule.numbers => '',
       };
   @override
@@ -59,7 +61,9 @@ final class TrStrings extends AppStrings {
   String ruleDescription(Set<LevelRule> rules) => [
         'Böğürtlenleri sırayla ye, her yaprağa bir kez uğra.',
         if (rules.contains(LevelRule.walls)) 'Çit geçit vermez.',
-        if (rules.contains(LevelRule.oneWay)) 'Oklu yapraktan okun yönüne çıkılır.',
+        if (rules.contains(LevelRule.tunnel)) 'Kütüğe giren, aynı renkli öbür uçtan çıkar.',
+        if (rules.contains(LevelRule.slip)) 'Kaygan yaprakta dönülmez.',
+        if (rules.contains(LevelRule.curl)) 'Kıvrık yaprakta düz geçilmez.',
       ].join(' ');
   @override
   String get moveUndone => 'Hamle geri alındı, can kaybı yok.';
@@ -69,10 +73,11 @@ final class TrStrings extends AppStrings {
         RejectReason.notAdjacent => 'Tırtıl yalnızca yandaki yaprağa geçer',
         RejectReason.alreadyEaten => 'Bu yaprak yenmiş',
         RejectReason.blockedByFence => 'Çit geçit vermez!',
-        RejectReason.wrongDirection => 'Bu yapraktan okun yönüne çıkılır',
         RejectReason.wrongBerry =>
           nextNumber == null ? 'Böğürtlenler sırayla yenir' : 'Önce $nextNumber numaralı böğürtlen!',
         RejectReason.finishTooEarly => 'Son böğürtlen en sona kalır',
+        RejectReason.mustGoStraight => 'Kaygan yaprakta dönülmez, düz geç!',
+        RejectReason.mustTurn => 'Kıvrık yaprakta düz gidilmez, dön!',
       };
   @override
   String get hintNotice => 'İpucu: sıradaki 3 yaprak parlıyor';
@@ -147,12 +152,16 @@ final class TrStrings extends AppStrings {
   @override
   String ruleTitle(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Çitler',
-        LevelRule.oneWay || LevelRule.numbers => 'Tek yönlü yapraklar',
+        LevelRule.tunnel || LevelRule.numbers => 'Kütük tünelleri',
+        LevelRule.slip => 'Kaygan yapraklar',
+        LevelRule.curl => 'Kıvrık yapraklar',
       };
   @override
   String ruleExplain(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Çitin olduğu kenardan geçilmez; etrafından dolaş.',
-        LevelRule.oneWay || LevelRule.numbers => 'Oklu yaprağa girersen, okun gösterdiği yönden çıkmalısın.',
+        LevelRule.tunnel || LevelRule.numbers => 'İçi boş kütüğün bir ucundan giren tırtıl, aynı renkli öbür ucundan çıkar.',
+        LevelRule.slip => 'Damlalı yaprakta dönülmez; düz geçip karşıdan çıkmalısın.',
+        LevelRule.curl => 'Kıvrık oklu yaprakta düz gidilmez; mutlaka sağa ya da sola dönmelisin.',
       };
   @override
   String get gotIt => 'Anladım';

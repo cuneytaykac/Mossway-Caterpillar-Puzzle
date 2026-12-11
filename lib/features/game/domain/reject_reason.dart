@@ -4,7 +4,12 @@ enum RejectReason {
   notAdjacent,
   alreadyEaten,
   blockedByFence,
-  wrongDirection,
   wrongBerry,
   finishTooEarly,
+
+  /// Kaygan yaprakta dönülmeye çalışıldı.
+  mustGoStraight,
+
+  /// Kıvrık yaprakta düz geçilmeye çalışıldı.
+  mustTurn,
 }

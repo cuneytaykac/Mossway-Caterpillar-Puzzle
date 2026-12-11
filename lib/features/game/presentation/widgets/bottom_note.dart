@@ -10,5 +10,5 @@ class BottomNote extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      Text(text, textAlign: TextAlign.center, style: MwText.caption);
+      Text(text, textAlign: TextAlign.center, maxLines: 1, overflow: TextOverflow.ellipsis, style: MwText.caption);
 }

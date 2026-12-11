@@ -3,7 +3,7 @@ library;
 
 export 'src/clues/clue_strategy.dart';
 export 'src/clues/number_clue.dart';
-export 'src/clues/one_way_clue.dart';
+export 'src/clues/shape_clue.dart';
 export 'src/clues/wall_clue.dart';
 export 'src/difficulty/difficulty_scorer.dart';
 export 'src/io/pack_writer.dart';
@@ -17,6 +17,7 @@ export 'src/pack/default_pack.dart';
 export 'src/pack/pack_builder.dart';
 export 'src/pack/tier_spec.dart';
 export 'src/path/path_generator.dart';
+export 'src/path/tunnel_digger.dart';
 export 'src/pipeline/default_pipeline.dart';
 export 'src/pipeline/level_pipeline.dart';
 export 'src/solver/backtracking_solver.dart';

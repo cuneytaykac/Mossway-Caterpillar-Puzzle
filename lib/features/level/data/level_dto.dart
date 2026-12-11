@@ -1,16 +1,17 @@
 import '../domain/cell.dart';
-import '../domain/direction.dart';
+import '../domain/difficulty_tier.dart';
 import '../domain/level.dart';
 import '../domain/wall.dart';
 
-/// Paket JSON'unu (format 1, tool/level_gen üretir) domain modeline çevirir.
+/// Paket JSON'unu (format 3, tool/level_gen üretir) domain modeline çevirir.
+/// Format 3: `tier`, `tunnels`, `slip`, `curl`. Eski biçimdeki paketler okunmaz.
 /// JSON biçimi değişirse yalnızca bu dosya değişir.
 final class LevelPackDto {
   const LevelPackDto({required this.format, required this.levels});
 
   factory LevelPackDto.fromJson(Map<String, dynamic> json) {
     final format = json['format'] as int;
-    if (format != supportedFormat) {
+    if (!supportedFormats.contains(format)) {
       throw FormatException('Desteklenmeyen bölüm biçimi: $format');
     }
     return LevelPackDto(
@@ -22,7 +23,7 @@ final class LevelPackDto {
     );
   }
 
-  static const int supportedFormat = 1;
+  static const Set<int> supportedFormats = {3};
 
   final int format;
   final List<LevelDto> levels;
@@ -37,9 +38,12 @@ final class LevelDto {
     required this.rules,
     required this.numbers,
     required this.walls,
-    required this.oneWay,
+    required this.tunnels,
+    required this.slip,
+    required this.curl,
     required this.solution,
     required this.difficulty,
+    required this.tier,
   });
 
   factory LevelDto.fromJson(Map<String, dynamic> json) => LevelDto(
@@ -51,11 +55,14 @@ final class LevelDto {
           for (final w in json['walls'] as List<dynamic>)
             [for (final v in w as List<dynamic>) v as int],
         ],
-        oneWay: [
-          for (final o in json['oneWay'] as List<dynamic>) _oneWay(o),
+        tunnels: [
+          for (final t in json['tunnels'] as List<dynamic>? ?? const <dynamic>[]) _tunnel(t),
         ],
+        slip: _cells(json['slip'] ?? const <dynamic>[]),
+        curl: _cells(json['curl'] ?? const <dynamic>[]),
         solution: _cells(json['solution']),
         difficulty: (json['difficulty'] as num).toDouble(),
+        tier: json['tier'] as String?,
       );
 
   final int id;
@@ -63,9 +70,14 @@ final class LevelDto {
   final List<String> rules;
   final List<Cell> numbers;
   final List<List<int>> walls;
-  final List<({Cell cell, String dir})> oneWay;
+  final List<Tunnel> tunnels;
+  final List<Cell> slip;
+  final List<Cell> curl;
   final List<Cell> solution;
   final double difficulty;
+
+  /// `easy`, `medium` ya da `hard`.
+  final String? tier;
 
   Level toDomain() => Level(
         id: id,
@@ -75,20 +87,25 @@ final class LevelDto {
         walls: {
           for (final w in walls) Wall(Cell(w[0], w[1]), Cell(w[2], w[3])),
         },
-        oneWay: {
-          for (final o in oneWay) o.cell: Direction.values.byName(o.dir),
-        },
+        tunnels: tunnels,
+        slip: slip.toSet(),
+        curl: curl.toSet(),
         rules: {
           for (final r in rules)
             if (_ruleNames.containsKey(r)) _ruleNames[r]!,
         },
         difficulty: difficulty,
+        tier: tier == null
+            ? DifficultyTier.ofPosition(id)
+            : DifficultyTier.values.byName(tier!),
       );
 
   static const _ruleNames = {
     'numbers': LevelRule.numbers,
     'walls': LevelRule.walls,
-    'oneWay': LevelRule.oneWay,
+    'tunnel': LevelRule.tunnel,
+    'slip': LevelRule.slip,
+    'curl': LevelRule.curl,
   };
 
   static Cell _cell(Object? json) {
@@ -96,9 +113,9 @@ final class LevelDto {
     return Cell(rc[0] as int, rc[1] as int);
   }
 
-  static ({Cell cell, String dir}) _oneWay(Object? json) {
-    final map = json as Map<String, dynamic>;
-    return (cell: _cell(map['cell']), dir: map['dir'] as String);
+  static Tunnel _tunnel(Object? json) {
+    final ends = json as List<dynamic>;
+    return (a: _cell(ends[0]), b: _cell(ends[1]));
   }
 
   static List<Cell> _cells(Object? json) =>

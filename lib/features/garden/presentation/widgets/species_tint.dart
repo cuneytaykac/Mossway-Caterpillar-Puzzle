@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../../domain/species.dart';
+import 'species_designs.dart';
 
 /// Rozet zemininde türün rengine uyan açık ton.
 Color speciesTint(Species s) => switch (s) {
@@ -16,4 +17,5 @@ Color speciesTint(Species s) => switch (s) {
       Species.scarceSwallowtail => const Color(0xFFF6EED2),
       Species.cloudedYellow => const Color(0xFFFFE6A8),
       Species.orangeTip => const Color(0xFFFFE3CC),
+      _ => SpeciesDesigns.of(s)!.tint,
     };

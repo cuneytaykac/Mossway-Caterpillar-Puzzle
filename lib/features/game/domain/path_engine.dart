@@ -18,22 +18,36 @@ final class PathEngine {
     if (target == path.last) return const MoveIgnored();
 
     final index = path.indexOf(target);
-    if (index >= 0) return MoveTruncated(path.sublist(0, index + 1));
+    if (index >= 0) {
+      // Tünel ağzına geri dönülürse tırtıl kütükte kalmaz: öbür uç da kalır.
+      var cut = path.sublist(0, index + 1);
+      if (level.isPendingTunnelEntry(cut)) cut = path.sublist(0, index + 2);
+      return MoveTruncated(List.unmodifiable(cut));
+    }
 
     final reason = validator.validate(
       MoveContext(level: level, path: path, target: target),
     );
     if (reason != null) return MoveRejected(reason: reason, target: target);
 
-    final next = List<Cell>.unmodifiable([...path, target]);
+    // Tünele komşudan girildi: tırtıl kendiliğinden öbür uçtan çıkar. Tünelin
+    // iki ucu hep birlikte yendiğinden öbür uç burada her zaman boştur.
+    final exit = level.tunnelPartnerOf(target);
+    final next = List<Cell>.unmodifiable([...path, target, if (exit != null) exit]);
     return MoveAccepted(
       path: next,
       ateBerry: level.numberAt(target) != null,
       isComplete: next.length == level.cellCount,
+      throughTunnel: exit != null,
     );
   }
 
-  /// Son adımı geri alır; baş hücre (1 numara) kalır.
-  List<Cell> undo(List<Cell> path) =>
-      path.length <= 1 ? path : List.unmodifiable(path.sublist(0, path.length - 1));
+  /// Son adımı geri alır; baş hücre (1 numara) kalır. Son adım bir tünel
+  /// geçişiyse tünelin iki ucu birlikte geri alınır.
+  List<Cell> undo(Level level, List<Cell> path) {
+    if (path.length <= 1) return path;
+    var back = path.sublist(0, path.length - 1);
+    if (level.isPendingTunnelEntry(back)) back = back.sublist(0, back.length - 1);
+    return List.unmodifiable(back);
+  }
 }

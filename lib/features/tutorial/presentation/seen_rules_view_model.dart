@@ -16,4 +16,10 @@ class SeenRulesViewModel extends AsyncNotifier<Set<LevelRule>> {
     state = AsyncData(next);
     await ref.read(seenRulesRepositoryProvider).save(next);
   }
+
+  /// Test alanı için: bütün kural kartları yeniden gösterilsin.
+  Future<void> forgetAll() async {
+    state = const AsyncData(<LevelRule>{});
+    await ref.read(seenRulesRepositoryProvider).save(const <LevelRule>{});
+  }
 }

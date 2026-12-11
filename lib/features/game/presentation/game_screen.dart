@@ -79,7 +79,7 @@ class _GameBody extends ConsumerWidget {
     final viewModel = ref.read(provider.notifier);
     final strings = context.strings;
     final isTutorial = TutorialPolicy.isTutorial(levelId);
-    final tier = ref.watch(difficultyRankingProvider).tierOf(state.level);
+    final tier = state.level.tier;
     final (label, labelColor) = introducingRule
         ? (strings.newRuleLabel, MwColors.sun)
         : isTutorial
@@ -130,7 +130,17 @@ class _GameBody extends ConsumerWidget {
             onBack: () => context.go(AppRoutes.home),
           ),
           const SizedBox(height: 14),
-          if (toast != null) ...[Center(child: toast), const SizedBox(height: 14)],
+          // Not için yer hep ayrılır: not çıkıp kaybolurken tahta kaymasın.
+          // Kayarsa parmağın altındaki kare değişir ve tırtıl yanlışlıkla
+          // geri sarılır. Uzun not tahtanın üst kenarına taşabilir.
+          SizedBox(
+            height: 48,
+            child: Stack(
+              clipBehavior: Clip.none,
+              alignment: Alignment.topCenter,
+              children: [if (toast != null) toast],
+            ),
+          ),
           // Tahta kalan alana sığacak kadar büyür (küçük ekranlarda küçülür).
           Expanded(
             child: Align(
@@ -159,15 +169,22 @@ class _GameBody extends ConsumerWidget {
           if (isTutorial)
             const TutorialRulesCard()
           else ...[
-            if (!_isHintShowing(state))
-              Padding(
-                padding: const EdgeInsets.only(bottom: 14),
-                child: Text(
-                  state.rejectMarker != null ? strings.moveUndone : strings.ruleDescription(state.level.rules),
-                  textAlign: TextAlign.center,
-                  style: MwText.body(14, weight: FontWeight.w600, color: MwColors.softText, height: 1.4),
-                ),
+            // Sabit yükseklik: metin değişince tahta yeniden boyutlanmasın.
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: SizedBox(
+                height: 40,
+                child: _isHintShowing(state)
+                    ? null
+                    : Text(
+                        state.rejectMarker != null ? strings.moveUndone : strings.ruleDescription(state.level.rules),
+                        textAlign: TextAlign.center,
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: MwText.body(14, weight: FontWeight.w600, color: MwColors.softText, height: 1.4),
+                      ),
               ),
+            ),
             GameControls(
               onUndo: state.isComplete ? null : viewModel.undo,
               onRestart: viewModel.restart,

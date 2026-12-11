@@ -4,6 +4,7 @@ import 'solver.dart';
 /// Derinlik öncelikli arama ve iki budama ile bütün çözümleri arar:
 /// 1. Boş hücreler başla birlikte tek parça kalmalı.
 /// 2. Son sayı dışındaki hiçbir boş hücre çıkmaza (ikiden az geçit) düşmemeli.
+/// Tüneller, kaygan ve kıvrık yapraklar baştan çıkılabilecek hücreleri daraltır.
 final class BacktrackingSolver implements Solver {
   const BacktrackingSolver();
 
@@ -61,9 +62,7 @@ final class _Search {
       return;
     }
 
-    final forced = puzzle.oneWay[head];
-    final candidates = forced != null ? [forced] : adjacency[head];
-    for (final next in candidates) {
+    for (final next in _exitsFrom(head)) {
       if (visited[next]) continue;
       final r = rank[next];
       if (r != null) {
@@ -80,6 +79,24 @@ final class _Search {
       visited[next] = false;
       if (solutions.length >= limit) return;
     }
+  }
+
+  /// Baştan gidilebilecek komşular: çitler, tüneller, kaygan ve kıvrık yapraklar.
+  Iterable<int> _exitsFrom(int head) {
+    final open = adjacency[head];
+    final previous = path.length < 2 ? null : path[path.length - 2];
+    final other = puzzle.tunnels[head];
+    // Tünele komşudan girildiyse öbür uçtan çıkılır.
+    if (other != null && previous != other) return [other];
+    if (previous == null) return open;
+    final grid = puzzle.grid;
+    if (puzzle.slip.contains(head)) {
+      return open.where((n) => grid.isStraight(previous, head, n));
+    }
+    if (puzzle.curl.contains(head)) {
+      return open.where((n) => !grid.isStraight(previous, head, n));
+    }
+    return open;
   }
 
   /// [cells] içindeki boş hücrelerin yeterli geçidi var mı? Baş hücre geçit sayılır.

@@ -6,7 +6,7 @@ import 'package:test/test.dart';
 void main() {
   const generator = WarnsdorffPathGenerator();
 
-  for (final size in [4, 5, 6, 7]) {
+  for (final size in [4, 5, 6, 7, 8]) {
     test('$size×$size: her hücreden tam bir kez geçen bitişik yol', () {
       final grid = Grid(size);
       final random = Random(size);

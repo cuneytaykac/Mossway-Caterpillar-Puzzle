@@ -1,7 +1,23 @@
 import '../clues/clue_strategy.dart';
+import '../model/generated_level.dart';
 import '../uniqueness/uniqueness_enforcer.dart';
 
-/// Paketteki bir bölüm grubunun tarifi (ör. "21–30: 6×6, çitli").
+/// Adaylar arasından hangisinin seçileceği.
+enum Pick {
+  /// En kolay aday (öğretici, yeni kuralın ilk bölümleri, üçlünün ilki).
+  easiest,
+
+  /// Ortadaki aday (üçlünün ikincisi).
+  middle,
+
+  /// En zor aday (üçlünün üçüncüsü: kelebek bölümü).
+  hardest,
+
+  /// Grup içinde kolaydan zora yayılan seçim.
+  spread,
+}
+
+/// Paketteki bir bölüm grubunun tarifi (ör. "84. bölüm: 7×7, kaygan, zor").
 final class TierSpec {
   const TierSpec({
     required this.name,
@@ -12,9 +28,12 @@ final class TierSpec {
     required this.clueWeights,
     required this.limits,
     this.minWalls = 0,
-    this.minOneWay = 0,
+    this.minSlip = 0,
+    this.minCurl = 0,
+    this.tunnels = 0,
     this.candidatesPerLevel = 3,
-    this.pickEasiest = false,
+    this.pick = Pick.spread,
+    this.tier = LevelTier.easy,
   });
 
   final String name;
@@ -34,13 +53,19 @@ final class TierSpec {
 
   final ClueLimits limits;
 
-  /// Kuralın gerçekten öğretilmesi için bölümde bulunması gereken en az çit / tek yönlü hücre.
+  /// Kuralın gerçekten görünmesi için bölümde bulunması gereken en az işaret.
   final int minWalls;
-  final int minOneWay;
+  final int minSlip;
+  final int minCurl;
+
+  /// Bölüme kazılacak kütük tüneli sayısı (her biri iki uç).
+  final int tunnels;
 
   /// Her bölüm için kaç aday üretilip zorluğa göre seçileceği.
   final int candidatesPerLevel;
 
-  /// `true`: en kolay adaylar seçilir (öğretici). `false`: kolaydan zora yayılır.
-  final bool pickEasiest;
+  final Pick pick;
+
+  /// Oyunda gösterilecek zorluk etiketi.
+  final LevelTier tier;
 }

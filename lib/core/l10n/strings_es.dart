@@ -33,7 +33,9 @@ final class EsStrings extends AppStrings {
   @override
   String ruleName(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'vallas',
-        LevelRule.oneWay => 'hojas de un solo sentido',
+        LevelRule.tunnel => 'túneles de tronco',
+        LevelRule.slip => 'hojas resbaladizas',
+        LevelRule.curl => 'hojas rizadas',
         LevelRule.numbers => '',
       };
   @override
@@ -59,7 +61,9 @@ final class EsStrings extends AppStrings {
   String ruleDescription(Set<LevelRule> rules) => [
         'Come las bayas en orden y pasa una vez por cada hoja.',
         if (rules.contains(LevelRule.walls)) 'Las vallas cortan el paso.',
-        if (rules.contains(LevelRule.oneWay)) 'De una hoja con flecha se sale en la dirección de la flecha.',
+        if (rules.contains(LevelRule.tunnel)) 'Quien entra en un tronco sale por el otro extremo del mismo color.',
+        if (rules.contains(LevelRule.slip)) 'En una hoja resbaladiza no se gira.',
+        if (rules.contains(LevelRule.curl)) 'Una hoja rizada no se cruza en línea recta.',
       ].join(' ');
   @override
   String get moveUndone => 'Movimiento deshecho, sin perder vidas.';
@@ -69,10 +73,11 @@ final class EsStrings extends AppStrings {
         RejectReason.notAdjacent => 'La oruga solo pasa a la hoja de al lado',
         RejectReason.alreadyEaten => 'Esta hoja ya está comida',
         RejectReason.blockedByFence => '¡La valla corta el paso!',
-        RejectReason.wrongDirection => 'Sal de esta hoja en la dirección de la flecha',
         RejectReason.wrongBerry =>
           nextNumber == null ? 'Las bayas se comen en orden' : '¡Primero la baya $nextNumber!',
         RejectReason.finishTooEarly => 'La última baya va al final',
+        RejectReason.mustGoStraight => '¡Hoja resbaladiza: sigue recto, sin girar!',
+        RejectReason.mustTurn => '¡Hoja rizada: aquí tienes que girar!',
       };
   @override
   String get hintNotice => 'Pista: las 3 hojas siguientes brillan';
@@ -147,12 +152,16 @@ final class EsStrings extends AppStrings {
   @override
   String ruleTitle(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Vallas',
-        LevelRule.oneWay || LevelRule.numbers => 'Hojas de un solo sentido',
+        LevelRule.tunnel || LevelRule.numbers => 'Túneles de tronco',
+        LevelRule.slip => 'Hojas resbaladizas',
+        LevelRule.curl => 'Hojas rizadas',
       };
   @override
   String ruleExplain(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'No se puede cruzar una valla; rodéala.',
-        LevelRule.oneWay || LevelRule.numbers => 'Si entras en una hoja con flecha, debes salir hacia donde apunta.',
+        LevelRule.tunnel || LevelRule.numbers => 'Entra por un extremo de un tronco hueco y saldrás por el otro extremo del mismo color.',
+        LevelRule.slip => 'En una hoja con gotas no puedes girar: crúzala en línea recta y sal por el lado opuesto.',
+        LevelRule.curl => 'Una hoja con flecha rizada no se cruza en línea recta; tienes que girar a la izquierda o a la derecha.',
       };
   @override
   String get gotIt => 'Entendido';

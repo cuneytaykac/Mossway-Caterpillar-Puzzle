@@ -33,7 +33,9 @@ final class ItStrings extends AppStrings {
   @override
   String ruleName(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'recinti',
-        LevelRule.oneWay => 'foglie a senso unico',
+        LevelRule.tunnel => 'tunnel nei tronchi',
+        LevelRule.slip => 'foglie scivolose',
+        LevelRule.curl => 'foglie arricciate',
         LevelRule.numbers => '',
       };
   @override
@@ -59,7 +61,9 @@ final class ItStrings extends AppStrings {
   String ruleDescription(Set<LevelRule> rules) => [
         'Mangia le bacche in ordine e passa una volta su ogni foglia.',
         if (rules.contains(LevelRule.walls)) 'I recinti bloccano il passaggio.',
-        if (rules.contains(LevelRule.oneWay)) 'Da una foglia con freccia si esce nella direzione della freccia.',
+        if (rules.contains(LevelRule.tunnel)) 'Chi entra in un tronco esce dall\'altra estremità dello stesso colore.',
+        if (rules.contains(LevelRule.slip)) 'Sulle foglie scivolose non si gira.',
+        if (rules.contains(LevelRule.curl)) 'Le foglie arricciate non si attraversano dritto.',
       ].join(' ');
   @override
   String get moveUndone => 'Mossa annullata, nessuna vita persa.';
@@ -69,10 +73,11 @@ final class ItStrings extends AppStrings {
         RejectReason.notAdjacent => 'Il bruco passa solo alla foglia accanto',
         RejectReason.alreadyEaten => 'Questa foglia è già mangiata',
         RejectReason.blockedByFence => 'Il recinto blocca il passaggio!',
-        RejectReason.wrongDirection => 'Esci da questa foglia nella direzione della freccia',
         RejectReason.wrongBerry =>
           nextNumber == null ? 'Le bacche si mangiano in ordine' : 'Prima la bacca $nextNumber!',
         RejectReason.finishTooEarly => 'L\'ultima bacca va lasciata per ultima',
+        RejectReason.mustGoStraight => 'Foglia scivolosa: dritto, senza girare!',
+        RejectReason.mustTurn => 'Foglia arricciata: qui devi girare!',
       };
   @override
   String get hintNotice => 'Indizio: le prossime 3 foglie brillano';
@@ -147,12 +152,16 @@ final class ItStrings extends AppStrings {
   @override
   String ruleTitle(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Recinti',
-        LevelRule.oneWay || LevelRule.numbers => 'Foglie a senso unico',
+        LevelRule.tunnel || LevelRule.numbers => 'Tunnel nei tronchi',
+        LevelRule.slip => 'Foglie scivolose',
+        LevelRule.curl => 'Foglie arricciate',
       };
   @override
   String ruleExplain(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Non si attraversa un recinto; giraci intorno.',
-        LevelRule.oneWay || LevelRule.numbers => 'Se entri in una foglia con freccia, devi uscire nella direzione indicata.',
+        LevelRule.tunnel || LevelRule.numbers => 'Entra da un\'estremità di un tronco cavo e uscirai dall\'altra dello stesso colore.',
+        LevelRule.slip => 'Su una foglia con le gocce non puoi girare: attraversala dritto ed esci dal lato opposto.',
+        LevelRule.curl => 'Una foglia con la freccia arricciata non si attraversa dritto; devi girare a sinistra o a destra.',
       };
   @override
   String get gotIt => 'Capito';

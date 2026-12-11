@@ -61,13 +61,24 @@ class GameLayerPainter extends CustomPainter {
       if (!eaten.contains(cell)) _paintBerry(canvas, g.centerOf(cell), g.cellSize * 0.8, k, i + 1, cell == next);
     }
     _paintHint(canvas, g);
-    _caterpillar.paint(canvas, [for (final c in path) g.centerOf(c)], k);
+    _caterpillar.paint(
+      canvas,
+      [for (final c in path) g.centerOf(c)],
+      k,
+      jumps: {
+        for (var i = 1; i < path.length; i++)
+          if (level.isTunnelJump(path[i - 1], path[i])) i,
+      },
+    );
     for (final cell in path) {
-      final dir = level.exitDirectionOf(cell);
-      if (dir != null) {
-        final c = g.centerOf(cell) + Offset(g.cellSize * 0.32, -g.cellSize * 0.32);
-        BoardPainter.paintArrowBadge(canvas, c, math.max(9.0, g.cellSize * 0.2), dir);
+      // Tünel ağızları tırtılın üstünde kalır: tırtıl kütüğün içinden geçer.
+      final tunnel = level.tunnelIndexOf(cell);
+      if (tunnel != null) {
+        BoardPainter.paintTunnelEnd(canvas, g.centerOf(cell), g.cellSize * 0.4, tunnel);
+        continue;
       }
+      final c = g.centerOf(cell) + Offset(g.cellSize * 0.32, -g.cellSize * 0.32);
+      BoardPainter.paintMarkBadge(canvas, level, cell, c, math.max(9.0, g.cellSize * 0.2));
     }
     _paintEatenBerry(canvas, g);
     _paintRejection(canvas, g);

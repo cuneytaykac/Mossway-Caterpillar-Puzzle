@@ -16,7 +16,9 @@ final class DefaultDifficultyScorer implements DifficultyScorer {
   double score(Puzzle puzzle, int solverNodes) {
     final effort = log(solverNodes + 1) / ln10 * 10;
     final sparsity = puzzle.grid.cellCount / puzzle.numbers.length * 2;
-    final extras = puzzle.walls.length * 0.5 + puzzle.oneWay.length * 1.0;
+    final extras = puzzle.walls.length * 0.5 +
+        puzzle.tunnels.length ~/ 2 * 1.5 +
+        (puzzle.slip.length + puzzle.curl.length) * 1.0;
     return ((effort + sparsity + extras) * 10).round() / 10;
   }
 }

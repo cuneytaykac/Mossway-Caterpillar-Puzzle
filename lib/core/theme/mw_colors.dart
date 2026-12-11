@@ -19,6 +19,16 @@ abstract final class MwColors {
   static const limeDeep = Color(0xFF8BE22E);
   static const leafGreen = Color(0xFF7ED321);
   static const sun = Color(0xFFFFC21A);
+  /// Kütük tüneli: kabuk ve kesit.
+  static const bark = Color(0xFF7A4A22);
+  static const logWood = Color(0xFFD9A066);
+  static const logRing = Color(0xFFB07A40);
+
+  /// Tünel çiftlerinin renkleri: aynı renkli iki uç birbirine bağlıdır.
+  static const tunnelPairs = [sun, dew, berry, lime];
+
+  /// Kaygan yaprağın su damlası.
+  static const dew = Color(0xFF4FC3F7);
   static const sunLight = Color(0xFFFFF4C9);
   static const berry = Color(0xFFFF4F8B);
   static const berryDeep = Color(0xFFD81B65);

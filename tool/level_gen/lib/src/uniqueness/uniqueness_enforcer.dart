@@ -6,16 +6,23 @@ import '../solver/solver.dart';
 
 /// Bir bölümde izin verilen en fazla ipucu sayıları.
 final class ClueLimits {
-  const ClueLimits({required this.maxNumbers, this.maxWalls = 0, this.maxOneWay = 0});
+  const ClueLimits({
+    required this.maxNumbers,
+    this.maxWalls = 0,
+    this.maxSlip = 0,
+    this.maxCurl = 0,
+  });
 
   final int maxNumbers;
   final int maxWalls;
-  final int maxOneWay;
+  final int maxSlip;
+  final int maxCurl;
 
   bool allows(Puzzle puzzle) =>
       puzzle.numbers.length <= maxNumbers &&
       puzzle.walls.length <= maxWalls &&
-      puzzle.oneWay.length <= maxOneWay;
+      puzzle.slip.length <= maxSlip &&
+      puzzle.curl.length <= maxCurl;
 }
 
 final class UniqueResult {

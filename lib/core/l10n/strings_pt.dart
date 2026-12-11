@@ -33,7 +33,9 @@ final class PtStrings extends AppStrings {
   @override
   String ruleName(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'cercas',
-        LevelRule.oneWay => 'folhas de mão única',
+        LevelRule.tunnel => 'túneis de tronco',
+        LevelRule.slip => 'folhas escorregadias',
+        LevelRule.curl => 'folhas enroladas',
         LevelRule.numbers => '',
       };
   @override
@@ -59,7 +61,9 @@ final class PtStrings extends AppStrings {
   String ruleDescription(Set<LevelRule> rules) => [
         'Coma as amoras em ordem e passe uma vez por cada folha.',
         if (rules.contains(LevelRule.walls)) 'As cercas bloqueiam a passagem.',
-        if (rules.contains(LevelRule.oneWay)) 'Saia da folha com seta na direção da seta.',
+        if (rules.contains(LevelRule.tunnel)) 'Quem entra num tronco sai pela outra ponta da mesma cor.',
+        if (rules.contains(LevelRule.slip)) 'Não se vira numa folha escorregadia.',
+        if (rules.contains(LevelRule.curl)) 'Não se atravessa uma folha enrolada em linha reta.',
       ].join(' ');
   @override
   String get moveUndone => 'Jogada desfeita, nenhuma vida perdida.';
@@ -69,10 +73,11 @@ final class PtStrings extends AppStrings {
         RejectReason.notAdjacent => 'A lagarta só passa para a folha ao lado',
         RejectReason.alreadyEaten => 'Esta folha já foi comida',
         RejectReason.blockedByFence => 'A cerca bloqueia a passagem!',
-        RejectReason.wrongDirection => 'Saia desta folha na direção da seta',
         RejectReason.wrongBerry =>
           nextNumber == null ? 'As amoras são comidas em ordem' : 'Primeiro a amora $nextNumber!',
         RejectReason.finishTooEarly => 'A última amora fica para o final',
+        RejectReason.mustGoStraight => 'Folha escorregadia: siga reto, sem virar!',
+        RejectReason.mustTurn => 'Folha enrolada: aqui você tem que virar!',
       };
   @override
   String get hintNotice => 'Dica: as próximas 3 folhas estão brilhando';
@@ -147,12 +152,16 @@ final class PtStrings extends AppStrings {
   @override
   String ruleTitle(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Cercas',
-        LevelRule.oneWay || LevelRule.numbers => 'Folhas de mão única',
+        LevelRule.tunnel || LevelRule.numbers => 'Túneis de tronco',
+        LevelRule.slip => 'Folhas escorregadias',
+        LevelRule.curl => 'Folhas enroladas',
       };
   @override
   String ruleExplain(LevelRule rule) => switch (rule) {
         LevelRule.walls => 'Não dá para atravessar uma cerca; contorne-a.',
-        LevelRule.oneWay || LevelRule.numbers => 'Se entrar numa folha com seta, você deve sair na direção que ela aponta.',
+        LevelRule.tunnel || LevelRule.numbers => 'Entre por uma ponta de um tronco oco e você sai pela outra ponta da mesma cor.',
+        LevelRule.slip => 'Numa folha com gotas não dá para virar: atravesse em linha reta e saia pelo lado oposto.',
+        LevelRule.curl => 'Uma folha com seta enrolada não se atravessa em linha reta; vire à esquerda ou à direita.',
       };
   @override
   String get gotIt => 'Entendi';

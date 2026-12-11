@@ -1,5 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:tirtil/features/garden/domain/garden.dart';
+import 'package:tirtil/features/garden/domain/species.dart';
 
 void main() {
   test('kelebek yokken 1. bahçe boş; ilk yuva 3. bölümle gelir', () {
@@ -27,5 +28,16 @@ void main() {
     expect(second.filled, 1);
     expect(second.slots.first.index, 12);
     expect(second.slots.first.unlockLevel, 39);
+  });
+
+  test('66 tür: her kelebek farklı, son bahçe 6 yuvalı', () {
+    expect(Species.values, hasLength(66));
+    expect(Species.values.map((s) => s.latin).toSet(), hasLength(66));
+    final last = Garden.forButterflies(61);
+    expect(last.number, 6);
+    expect(last.slots, hasLength(6));
+    expect(last.slots.last.index, 65);
+    expect(last.slots.last.unlockLevel, 198);
+    expect(Garden.forButterflies(80).filled, 6);
   });
 }

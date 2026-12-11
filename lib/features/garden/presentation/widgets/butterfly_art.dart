@@ -6,6 +6,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/animation/pulse_provider.dart';
 import '../../domain/species.dart';
+import 'species_designs.dart';
 
 /// Gerçek bir türün çizimi. [flap] verilirse kanatlar gövdeden açılıp
 /// kapanır (arka kanatlar ön kanatları çok kısa bir gecikmeyle izler).
@@ -44,7 +45,8 @@ class ButterflyArt extends ConsumerWidget {
   static double _open(double t) => 1 - 0.82 * (1 - math.cos(2 * math.pi * t)) / 2;
 }
 
-/// Kelebeği 200×140 birimlik kutuda çizer; gövde x = 100'de.
+/// Kelebeği 200×140 birimlik kutuda çizer; gövde x = 100'de. İlk 12 tür
+/// burada elle çizilir; diğerleri [SpeciesDesigns] tarifinden çizilir.
 class ButterflyPainter extends CustomPainter {
   ButterflyPainter(this.species, {this.fore = 1, this.hind = 1});
 
@@ -84,6 +86,7 @@ class ButterflyPainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final design = SpeciesDesigns.of(species);
     canvas.scale(size.width / 200);
     for (final mirror in [true, false]) {
       canvas.save();
@@ -92,8 +95,13 @@ class ButterflyPainter extends CustomPainter {
           ..translate(200, 0)
           ..scale(-1, 1);
       }
-      _wing(canvas, hind, () => _hind(canvas));
-      _wing(canvas, fore, () => _fore(canvas));
+      if (design != null) {
+        _wing(canvas, hind, () => design.paintHind(canvas));
+        _wing(canvas, fore, () => design.paintFore(canvas));
+      } else {
+        _wing(canvas, hind, () => _hind(canvas));
+        _wing(canvas, fore, () => _fore(canvas));
+      }
       canvas.restore();
     }
     _body(canvas);
@@ -224,6 +232,8 @@ class ButterflyPainter extends CustomPainter {
         _shape(c, _hw(), _grad(const Color(0xFFFFFFFF), const Color(0xFFEFF2E0)), outline: const Color(0xFF6E6A5A), w: 5);
         _dots(c, const [Offset(126, 96), Offset(140, 104), Offset(150, 96), Offset(132, 114), Offset(148, 116), Offset(118, 86)],
             const Color(0xFF9DBB6A), 4.5);
+      default:
+        break;
     }
   }
 
@@ -370,6 +380,8 @@ class ButterflyPainter extends CustomPainter {
               ..close(),
             _fill(const Color(0xFF3A3A2A)));
         c.drawCircle(const Offset(140, 40), 3.5, _fill(_k));
+      default:
+        break;
     }
   }
 
