@@ -129,6 +129,12 @@ int sizeOf(int id) {
   return big ? 8 : 7;
 }
 
+/// Kıvrık bölümlerinin hangilerinde tünel de çıkar: zor olanların hepsinde,
+/// ortaların yarısında. Böylece kütük tünelleri 121-140 arasında kaybolmaz.
+bool _curlCarriesTunnel(int id, LevelTier role, bool intro) =>
+    !intro &&
+    (role == LevelTier.hard || (role == LevelTier.medium && (id ~/ 3).isEven));
+
 TierSpec specFor(int id) {
   final chapter = chapterOf(id);
   final role = roleOf(id);
@@ -194,6 +200,10 @@ TierSpec specFor(int id) {
       if (!intro && role != LevelTier.easy) {
         final extras = switch (chapter) {
           Chapter.tunnel || Chapter.slip => [ClueKind.wall],
+          // Kıvrık bölümüne tünel de giriyorsa üç kuralda kalsın (dört kural
+          // finale özel); çit ve kaygan dönüşümlü gelsin ki ikisi de kaybolmasın.
+          Chapter.curl when _curlCarriesTunnel(id, role, intro) =>
+            [role == LevelTier.hard ? ClueKind.slip : ClueKind.wall],
           Chapter.curl => [ClueKind.wall, ClueKind.slip],
           _ => <ClueKind>[],
         };
@@ -208,6 +218,10 @@ TierSpec specFor(int id) {
         _ => _mixC,
       };
       features = table[(id - 1) % table.length];
+      // Final: son bölgenin zor bölümlerinde dört kural bir arada.
+      if (id >= 191 && (role == LevelTier.hard || id == 200)) {
+        features = _Feature.values;
+      }
       for (final f in features) {
         if (_clueOf[f] case final kind?) weights[kind] = 2;
       }
@@ -220,6 +234,10 @@ TierSpec specFor(int id) {
   }
   // Kaygan bölümlerinin bazı zor bölümlerinde tünel de çıkar.
   if (chapter == Chapter.slip && role == LevelTier.hard && !intro && (id ~/ 3).isEven) {
+    tunnels = 1;
+  }
+  // Kıvrık bölgesinde de tünel dolaşsın: 121-140 arasında kaybolmasın.
+  if (chapter == Chapter.curl && _curlCarriesTunnel(id, role, intro)) {
     tunnels = 1;
   }
 
