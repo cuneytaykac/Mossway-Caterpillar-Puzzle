@@ -1,12 +1,12 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tirtil/features/game/domain/hint_finder.dart';
-import 'package:tirtil/features/game/domain/move_result.dart';
-import 'package:tirtil/features/game/domain/move_validator.dart';
-import 'package:tirtil/features/game/domain/path_engine.dart';
-import 'package:tirtil/features/game/domain/reject_reason.dart';
-import 'package:tirtil/features/level/domain/cell.dart';
-import 'package:tirtil/features/level/domain/level.dart';
-import 'package:tirtil/features/level/domain/wall.dart';
+import 'package:mossway/features/game/domain/hint_finder.dart';
+import 'package:mossway/features/game/domain/move_result.dart';
+import 'package:mossway/features/game/domain/move_validator.dart';
+import 'package:mossway/features/game/domain/path_engine.dart';
+import 'package:mossway/features/game/domain/reject_reason.dart';
+import 'package:mossway/features/level/domain/cell.dart';
+import 'package:mossway/features/level/domain/level.dart';
+import 'package:mossway/features/level/domain/wall.dart';
 
 void main() {
   const engine = PathEngine(MoveValidator.standard());

@@ -32,7 +32,6 @@ abstract final class MwColors {
   static const sunLight = Color(0xFFFFF4C9);
   static const berry = Color(0xFFFF4F8B);
   static const berryDeep = Color(0xFFD81B65);
-  static const blush = Color(0xFFFF8FB0);
   static const purple = Color(0xFF5B2A86);
   static const purpleRay = Color(0xFF6B35A0);
   static const purpleText = Color(0xFFF3D9FF);

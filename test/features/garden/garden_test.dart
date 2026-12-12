@@ -1,6 +1,6 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tirtil/features/garden/domain/garden.dart';
-import 'package:tirtil/features/garden/domain/species.dart';
+import 'package:mossway/features/garden/domain/garden.dart';
+import 'package:mossway/features/garden/domain/species.dart';
 
 void main() {
   test('kelebek yokken 1. bahçe boş; ilk yuva 3. bölümle gelir', () {

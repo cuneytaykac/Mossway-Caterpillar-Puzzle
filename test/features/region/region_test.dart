@@ -1,8 +1,8 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tirtil/features/level/domain/cell.dart';
-import 'package:tirtil/features/level/domain/level.dart';
-import 'package:tirtil/features/region/domain/barrier_kind.dart';
-import 'package:tirtil/features/region/domain/region.dart';
+import 'package:mossway/features/level/domain/cell.dart';
+import 'package:mossway/features/level/domain/level.dart';
+import 'package:mossway/features/region/domain/barrier_kind.dart';
+import 'package:mossway/features/region/domain/region.dart';
 
 /// Kuralları verilen, 200 bölümlük sahte paket. Gerçek pakette kurallar
 /// 21 (çit), 41 (tünel), 81 (kaygan) ve 121 (kıvrık) bölümlerinde başlar.

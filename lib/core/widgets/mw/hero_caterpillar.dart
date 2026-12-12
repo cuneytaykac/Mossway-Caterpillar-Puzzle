@@ -62,12 +62,6 @@ class HeroCaterpillarPainter extends CustomPainter {
     for (final (x, y, r) in _segs) {
       _ellipse(canvas, Offset(x - r * 0.35, y - r * 0.4), r * 0.3, r * 0.16, -25, const Color(0x99FFFFFF));
     }
-    for (final (x, y, r) in _segs.skip(1)) {
-      final c = Offset(x + r * 0.1, y - r * 0.5);
-      canvas
-        ..drawCircle(c, r * 0.2, Paint()..color = MwColors.sun)
-        ..drawCircle(c, r * 0.2, stroke(1.8));
-    }
     // Antenler
     canvas
       ..drawPath(
@@ -114,10 +108,6 @@ class HeroCaterpillarPainter extends CustomPainter {
             ..moveTo(_hx + 6, _hy - 16)
             ..relativeQuadraticBezierTo(6, -3, 11, 1),
           stroke(2.4));
-    final blush = Paint()..color = const Color(0xE6FF8FB0);
-    canvas
-      ..drawOval(Rect.fromCenter(center: const Offset(_hx - 19, _hy + 11), width: 10, height: 6), blush)
-      ..drawOval(Rect.fromCenter(center: const Offset(_hx + 19, _hy + 11), width: 10, height: 6), blush);
     final mouth = Path()
       ..moveTo(_hx - 7, _hy + 11)
       ..quadraticBezierTo(_hx, _hy + 21, _hx + 7, _hy + 11)

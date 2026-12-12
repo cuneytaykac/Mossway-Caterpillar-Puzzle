@@ -77,7 +77,7 @@ class _HomeBody extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
                   MwCounter(
-                    leading: const LeafMark(size: 28),
+                    leading: const LeafMark(size: 31),
                     value: _thousands(state.leavesEaten),
                     semanticLabel: strings.leavesEatenLabel(state.leavesEaten),
                   ),

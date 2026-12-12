@@ -2,10 +2,10 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tirtil/features/level/data/level_dto.dart';
-import 'package:tirtil/features/level/domain/cell.dart';
-import 'package:tirtil/features/level/domain/difficulty_tier.dart';
-import 'package:tirtil/features/level/domain/level.dart';
+import 'package:mossway/features/level/data/level_dto.dart';
+import 'package:mossway/features/level/domain/cell.dart';
+import 'package:mossway/features/level/domain/difficulty_tier.dart';
+import 'package:mossway/features/level/domain/level.dart';
 
 void main() {
   test('pack_01.json okunur; her bölümün çözümü bütün hücrelerden geçer', () {

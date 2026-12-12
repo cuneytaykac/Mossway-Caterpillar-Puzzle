@@ -1,4 +1,4 @@
-package com.avrasya.tirtil
+package com.aykac.mossway
 
 import io.flutter.embedding.android.FlutterActivity
 

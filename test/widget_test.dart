@@ -1,5 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
-import 'package:tirtil/features/progress/domain/progress.dart';
+import 'package:mossway/features/progress/domain/progress.dart';
 
 void main() {
   test('her 3 bölümde bir kelebek kazanılır', () {

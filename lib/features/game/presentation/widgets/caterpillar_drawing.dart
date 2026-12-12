@@ -74,17 +74,6 @@ final class CaterpillarDrawing {
         Rect.fromCenter(center: c + Offset(-r * 0.35, -r * 0.42), width: r * 0.64, height: r * 0.34),
         Paint()..color = const Color(0x8CFFFFFF),
       );
-      final spot = c + Offset(r * 0.1, -r * 0.5);
-      canvas
-        ..drawCircle(spot, r * 0.2, Paint()..color = MwColors.sun)
-        ..drawCircle(
-          spot,
-          r * 0.2,
-          Paint()
-            ..color = MwColors.ink
-            ..style = PaintingStyle.stroke
-            ..strokeWidth = 1.5 * scale,
-        );
     }
     paintHead(canvas, body.last, scale);
   }
@@ -138,11 +127,7 @@ final class CaterpillarDrawing {
         ..drawCircle(Offset(x + 2, 0), 4, ink)
         ..drawCircle(Offset(x + 3.4, -2), 1.6, Paint()..color = MwColors.white);
     }
-    // Yanaklar ve ağız
-    final blush = Paint()..color = MwColors.blush;
-    canvas
-      ..drawOval(Rect.fromCenter(center: const Offset(-15, 8), width: 7.6, height: 4.4), blush)
-      ..drawOval(Rect.fromCenter(center: const Offset(16, 8), width: 7.6, height: 4.4), blush);
+    // Ağız
     final mouth = Path()
       ..moveTo(-5, 9)
       ..quadraticBezierTo(1, 17, 7, 9)
